@@ -1,0 +1,42 @@
+export type AppConfig = {
+  nodeEnv: 'development' | 'test' | 'production';
+  port: number;
+  appOrigin: string;
+  corsOrigins: readonly string[];
+  databaseUrl: string;
+  databaseSsl: boolean;
+  auth: {
+    accessTokenSecret: string;
+    accessTokenTtlSeconds: number;
+    refreshTokenTtlDays: number;
+    issuer: string;
+    audience: string;
+  };
+  s3: {
+    endpoint: string;
+    publicBaseUrl: string;
+    uploadBaseUrl: string;
+    region: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    forcePathStyle: boolean;
+    lessonAudioBucket: string;
+    profileAvatarBucket: string;
+  };
+  cronSecret: string;
+  ipHashSecret: string;
+  assessmentHashSecret: string;
+  maxJsonBodyBytes: number;
+  maxLessonAudioBytes: number;
+  maxProfileAvatarBytes: number;
+  maxAssessmentDetailsBytes: number;
+  maxAssessmentMetrics: number;
+  presignedUrlTtlSeconds: number;
+  assessmentSessionTtlMinutes: number;
+  assessmentSessionRetentionDays: number;
+  maintenanceLockSeconds: number;
+  contentEventRetentionDays: number;
+  auditLogRetentionDays: number;
+  completedDeletionRetentionDays: number;
+  orphanAudioGraceMinutes: number;
+};

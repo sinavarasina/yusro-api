@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-test
+tests
+coverage
+private-data
+seed-output
+docs
+migrations
+scripts
+.github
+*.log
+.env*

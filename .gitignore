@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-test/
+coverage/
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+.DS_Store
+seed-output/
+private-data/
+*.pem
+*.key
+.compose.lan.generated.yml

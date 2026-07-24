@@ -1,0 +1,59 @@
+{
+  "name": "yusro-api",
+  "version": "0.4.2",
+  "private": true,
+  "type": "module",
+  "description": "Production API for YUSRO with local-device NLP result synchronization.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "test": "npm run test:compile && node --test dist-test/tests/**/*.test.js",
+    "test:compile": "tsc -p tsconfig.test.json",
+    "test:coverage": "npm run test:compile && node --test --experimental-test-coverage --test-coverage-include='dist-test/src/application/**/*.js' --test-coverage-lines=80 --test-coverage-functions=75 --test-coverage-branches=60 dist-test/tests/**/*.test.js",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "seed:yusro": "tsx scripts/seed-yusro.ts",
+    "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
+    "secrets:check": "secretlint \"**/*\"",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "quality": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run secrets:check",
+    "dev:up": "podman compose -f compose.dev.yml up -d --build",
+    "dev:lan": "sh scripts/dev-lan.sh",
+    "dev:down": "podman compose -f compose.dev.yml down",
+    "dev:reset": "podman compose -f compose.dev.yml down -v && podman compose -f compose.dev.yml up -d --build",
+    "dev:logs": "podman compose -f compose.dev.yml logs -f api",
+    "test:integration": "npm run test:integration:compile && RUN_INTEGRATION=true node --test dist-integration/tests/integration/**/*.test.js",
+    "test:integration:compile": "tsc -p tsconfig.integration.json",
+    "maintenance": "tsx scripts/run-maintenance.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1092.0",
+    "@aws-sdk/s3-request-presigner": "3.1092.0",
+    "@hono/node-server": "1.19.1",
+    "dotenv": "17.2.3",
+    "hono": "4.12.31",
+    "jose": "6.2.3",
+    "postgres": "3.4.7",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.4",
+    "@secretlint/secretlint-rule-preset-recommend": "11.2.4",
+    "@types/adm-zip": "0.5.7",
+    "@types/node": "24.3.1",
+    "adm-zip": "0.5.16",
+    "exceljs": "4.4.0",
+    "secretlint": "11.2.4",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2"
+  },
+  "packageManager": "npm@10.9.2"
+}

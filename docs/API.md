@@ -1,0 +1,47 @@
+# API Summary
+
+Every successful response is wrapped in `data`. Private routes require `Authorization: Bearer <token>`.
+
+## Authentication and Accounts
+
+- `POST /v1/auth/register`
+- `POST /v1/auth/login`
+- `POST /v1/auth/refresh`
+- `POST /v1/auth/logout`
+- `GET /v1/me`
+- `PATCH /v1/me`
+- `POST /v1/me/avatar/upload-url`
+- `POST /v1/me/avatar/finalize`
+- `DELETE /v1/me/avatar`
+- `POST /v1/me/heartbeat`
+
+## Content and Progress
+
+- `GET /v1/content/snapshot`
+- `GET /v1/content/changes`
+- `GET /v1/content/audio/{assetId}`
+- `GET /v1/me/progress`
+- `PUT /v1/progress/{lessonCode}`
+
+## On-Device NLP
+
+- `POST /v1/assessments/sessions`
+- `POST /v1/assessments/{sessionId}/result`
+- `GET /v1/assessments/{sessionId}`
+
+Result submission requires the `Idempotency-Key` header.
+
+## Administration
+
+- Account CRUD: `/v1/admin/users`
+- Lesson CRUD: `/v1/admin/lessons`
+- Lesson-item CRUD: `/v1/admin/lesson-items`
+- Audio upload: `/v1/admin/audio/upload-url` and `/v1/admin/audio/finalize`
+- NLP model metadata: `/v1/admin/models`
+
+See `openapi.yaml` for complete request and response schemas.
+
+
+## Profile Images
+
+The API stores only image metadata in PostgreSQL. The client uploads the binary directly to the `profile-avatars` S3 bucket through a short-lived presigned URL. Images are limited to 2 MB and JPEG, PNG, or WebP.

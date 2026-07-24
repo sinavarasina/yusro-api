@@ -1,0 +1,615 @@
+openapi: 3.1.0
+info:
+  title: YUSRO API
+  version: 0.3.0
+  description: API akun, materi, audio materi, progres, dan hasil NLP lokal.
+servers:
+  - url: http://localhost:8787
+security: []
+tags:
+  - name: Auth
+  - name: Me
+  - name: Content
+  - name: Progress
+  - name: Assessments
+  - name: Admin
+  - name: Maintenance
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+        '400': { $ref: '#/components/responses/Error' }
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Error' }
+  /v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Error' }
+  /v1/auth/logout:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Revoke current session
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/me:
+    get:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Current profile
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    patch:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Update current profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string, minLength: 2, maxLength: 80 }
+                phone: { type: [string, 'null'], minLength: 6, maxLength: 32 }
+                school: { type: [string, 'null'], minLength: 2, maxLength: 160 }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/me/avatar/upload-url:
+    post:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Reserve a direct S3 profile-image upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mimeType, sizeBytes]
+              properties:
+                mimeType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+                sizeBytes: { type: integer, minimum: 1, maximum: 2097152 }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+  /v1/me/avatar/finalize:
+    post:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Validate and attach an uploaded profile image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uploadId, objectKey]
+              properties:
+                uploadId: { type: string, format: uuid }
+                objectKey: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/me/avatar:
+    delete:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Remove current profile image
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/me/heartbeat:
+    post:
+      tags: [Me]
+      security: [{ bearerAuth: [] }]
+      summary: Update last seen
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/me/progress:
+    get:
+      tags: [Progress]
+      security: [{ bearerAuth: [] }]
+      summary: List current user progress
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/progress/{lessonCode}:
+    put:
+      tags: [Progress]
+      security: [{ bearerAuth: [] }]
+      summary: Upsert lesson progress
+      parameters:
+        - $ref: '#/components/parameters/LessonCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [started, completed] }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/content/snapshot:
+    get:
+      tags: [Content]
+      summary: Full published content snapshot
+      parameters:
+        - in: header
+          name: If-None-Match
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '304': { description: Not modified }
+  /v1/content/changes:
+    get:
+      tags: [Content]
+      summary: Incremental content changes
+      parameters:
+        - in: query
+          name: after
+          schema: { type: integer, minimum: 0, default: 0 }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 250 }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/content/audio/{assetId}:
+    get:
+      tags: [Content]
+      summary: Redirect to public lesson audio
+      parameters:
+        - $ref: '#/components/parameters/UuidAssetId'
+      responses:
+        '302': { description: Redirect to S3 object }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/assessments/sessions:
+    post:
+      tags: [Assessments]
+      security: [{ bearerAuth: [] }]
+      summary: Create short-lived local NLP session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAssessmentSessionRequest' }
+      responses:
+        '201':
+          description: Session created; nonce is returned only here
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+        '400': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{sessionId}/result:
+    post:
+      tags: [Assessments]
+      security: [{ bearerAuth: [] }]
+      summary: Submit local NLP JSON result
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AssessmentResultRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /v1/assessments/{sessionId}:
+    get:
+      tags: [Assessments]
+      security: [{ bearerAuth: [] }]
+      summary: Read own assessment result
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/admin/users:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List users
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, minimum: 1, default: 1 }
+        - in: query
+          name: perPage
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/RegisterRequest'
+                - type: object
+                  properties:
+                    role: { type: string, enum: [user, admin] }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+  /v1/admin/users/{userId}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Delete user
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/lessons:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List lessons
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/lessons/{lessonCode}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create or replace lesson
+      parameters:
+        - $ref: '#/components/parameters/LessonCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonWrite' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Patch lesson
+      parameters:
+        - $ref: '#/components/parameters/LessonCode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Soft-delete lesson
+      parameters:
+        - $ref: '#/components/parameters/LessonCode'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/lessons/{lessonCode}/items:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List lesson items
+      parameters:
+        - $ref: '#/components/parameters/LessonCode'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/lesson-items/{itemId}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create or replace lesson item
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LessonItemWrite' }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Patch lesson item
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Soft-delete lesson item
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/lesson-items/{itemId}/audio:
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Detach and queue lesson audio deletion
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/audio/upload-url:
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Reserve direct lesson audio upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lessonItemId, mimeType, sizeBytes]
+              properties:
+                lessonItemId: { type: string, format: uuid }
+                mimeType: { type: string, enum: [audio/mpeg, audio/mp3] }
+                sizeBytes: { type: integer, minimum: 1 }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+  /v1/admin/audio/finalize:
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Validate S3 object and attach lesson audio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lessonItemId, uploadId, objectKey]
+              properties:
+                lessonItemId: { type: string, format: uuid }
+                uploadId: { type: string, format: uuid }
+                objectKey: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /v1/admin/models:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List registered local NLP models
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Register local NLP model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModelVersionWrite' }
+      responses:
+        '201': { $ref: '#/components/responses/Success' }
+  /v1/admin/models/{modelId}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update or deactivate local NLP model
+      parameters:
+        - in: path
+          name: modelId
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+  /internal/maintenance:
+    get:
+      tags: [Maintenance]
+      security: [{ bearerAuth: [] }]
+      summary: Vercel cron maintenance
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+    post:
+      tags: [Maintenance]
+      security: [{ bearerAuth: [] }]
+      summary: Manual maintenance
+      responses:
+        '200': { $ref: '#/components/responses/Success' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    LessonCode:
+      in: path
+      name: lessonCode
+      required: true
+      schema: { type: string, pattern: '^l[0-9]{3}m[0-9]{3}$' }
+    SessionId:
+      in: path
+      name: sessionId
+      required: true
+      schema: { type: string, format: uuid }
+    UserId:
+      in: path
+      name: userId
+      required: true
+      schema: { type: string, format: uuid }
+    ItemId:
+      in: path
+      name: itemId
+      required: true
+      schema: { type: string, format: uuid }
+    UuidAssetId:
+      in: path
+      name: assetId
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: {}
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object, additionalProperties: true }
+            requestId: { type: string }
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+        displayName: { type: string, minLength: 2, maxLength: 80 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    CreateAssessmentSessionRequest:
+      type: object
+      required: [lessonItemId, modelVersion, modelSha256, platform, appVersion]
+      properties:
+        lessonItemId: { type: string, format: uuid }
+        modelVersion: { type: string, maxLength: 120 }
+        modelSha256: { type: string, pattern: '^[a-fA-F0-9]{64}$' }
+        platform: { type: string, enum: [android, ios] }
+        appVersion: { type: string, maxLength: 64 }
+    AssessmentMetric:
+      type: object
+      required: [code, value]
+      properties:
+        code: { type: string, pattern: '^[a-z][a-z0-9_.-]{0,63}$' }
+        value: { type: number }
+        unit: { type: [string, 'null'], maxLength: 32 }
+    AssessmentResultRequest:
+      type: object
+      required: [nonce, overallScore]
+      properties:
+        nonce: { type: string, minLength: 32, maxLength: 256 }
+        overallScore: { type: number, minimum: 0, maximum: 100 }
+        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        processingDurationMs: { type: [integer, 'null'], minimum: 0, maximum: 600000 }
+        audioSha256: { type: [string, 'null'], pattern: '^[a-fA-F0-9]{64}$' }
+        metrics:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/AssessmentMetric' }
+        details: { type: object, additionalProperties: true }
+    LessonWrite:
+      type: object
+      required: [code, step, materialNumber, title, subtitle, description, previousLessonCode, sortOrder, isPublished]
+      properties:
+        code: { type: string, pattern: '^l[0-9]{3}m[0-9]{3}$' }
+        step: { type: integer, minimum: 1, maximum: 999 }
+        materialNumber: { type: integer, minimum: 1, maximum: 999 }
+        title: { type: string }
+        subtitle: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        previousLessonCode: { type: [string, 'null'] }
+        sortOrder: { type: integer, minimum: 1 }
+        isPublished: { type: boolean }
+    LessonItemWrite:
+      type: object
+      required: [lessonCode, exerciseCode, itemType, transcription, latin, markerPattern, sortOrder, isPublished]
+      properties:
+        lessonCode: { type: string, pattern: '^l[0-9]{3}m[0-9]{3}$' }
+        exerciseCode: { type: string, pattern: '^[cl][0-9]{3}$' }
+        itemType: { type: string, enum: [example, practice] }
+        transcription: { type: string }
+        latin: { type: [string, 'null'] }
+        markerPattern: { type: [string, 'null'] }
+        sortOrder: { type: integer, minimum: 1 }
+        isPublished: { type: boolean }
+    ModelVersionWrite:
+      type: object
+      required: [version, sha256, platform, minimumAppVersion, isActive, releasedAt]
+      properties:
+        version: { type: string, maxLength: 120 }
+        sha256: { type: string, pattern: '^[a-fA-F0-9]{64}$' }
+        platform: { type: string, enum: [android, ios] }
+        minimumAppVersion: { type: [string, 'null'] }
+        isActive: { type: boolean }
+        releasedAt: { type: string, format: date-time }
+  responses:
+    Success:
+      description: Successful response
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }

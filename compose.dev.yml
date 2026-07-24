@@ -1,0 +1,100 @@
+services:
+  postgres:
+    image: docker.io/postgres:16-alpine
+    environment:
+      POSTGRES_DB: yusro
+      POSTGRES_USER: yusro
+      POSTGRES_PASSWORD: yusro_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yusro -d yusro"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    image: quay.io/minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: yusro_minio
+      MINIO_ROOT_PASSWORD: yusro_minio_dev_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: quay.io/minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 yusro_minio yusro_minio_dev_secret; do sleep 1; done;
+      mc mb --ignore-existing local/lesson-audio;
+      mc anonymous set download local/lesson-audio;
+      mc mb --ignore-existing local/profile-avatars;
+      mc anonymous set download local/profile-avatars;
+      exit 0;
+      "
+
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile.dev
+    working_dir: /workspace
+    command: sh -c "npm install --no-audit --no-fund && npm run db:migrate && npm run dev"
+    environment:
+      NODE_ENV: development
+      PORT: 8787
+      APP_ORIGIN: http://localhost:8787
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgres://yusro:yusro_dev_password@postgres:5432/yusro
+      DATABASE_SSL: "false"
+      ACCESS_TOKEN_SECRET: local-access-token-secret-change-before-production-123
+      ACCESS_TOKEN_TTL_SECONDS: 900
+      REFRESH_TOKEN_TTL_DAYS: 30
+      TOKEN_ISSUER: yusro-api
+      TOKEN_AUDIENCE: yusro-app
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_BASE_URL: http://localhost:9000
+      S3_UPLOAD_BASE_URL: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: yusro_minio
+      S3_SECRET_ACCESS_KEY: yusro_minio_dev_secret
+      S3_FORCE_PATH_STYLE: "true"
+      LESSON_AUDIO_BUCKET: lesson-audio
+      PROFILE_AVATAR_BUCKET: profile-avatars
+      CRON_SECRET: local-cron-secret-change-before-production-123456789
+      IP_HASH_SECRET: local-ip-hash-secret-change-before-production-12345
+      ASSESSMENT_HASH_SECRET: local-assessment-hash-secret-change-production-123
+      MAX_PROFILE_AVATAR_BYTES: 2097152
+      MAX_ASSESSMENT_DETAILS_BYTES: 65536
+      MAX_ASSESSMENT_METRICS: 50
+      ASSESSMENT_SESSION_TTL_MINUTES: 15
+      ASSESSMENT_SESSION_RETENTION_DAYS: 7
+      MAINTENANCE_LOCK_SECONDS: 300
+      ORPHAN_AUDIO_GRACE_MINUTES: 60
+    ports:
+      - "8787:8787"
+    volumes:
+      - .:/workspace:Z
+      - node_modules:/workspace/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8787/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+  minio_data:
+  node_modules:
