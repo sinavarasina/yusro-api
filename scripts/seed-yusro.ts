@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import AdmZip from 'adm-zip';
-import ExcelJS, { type CellValue } from 'exceljs';
+import { readSheet, type CellValue } from 'read-excel-file/node';
 import { loadSeedConfig } from '../src/config/env.js';
 import { createDatabase } from '../src/infra/db/client.js';
 
@@ -54,28 +54,27 @@ if (!args.apply || !seed.report.valid) {
 }
 
 async function readRows(path: string): Promise<SourceRow[]> {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(resolve(path));
-  const sheet = workbook.getWorksheet('Sheet1');
-  if (!sheet) throw new Error('Worksheet Sheet1 was not found.');
-
-  const headers = [1, 2, 3, 4].map((column) => normalizeCell(sheet.getCell(1, column).value));
+  const sheet = await readSheet(resolve(path), 'Sheet1');
+  const headerRow = sheet[0] ?? [];
+  const headers = [0, 1, 2, 3].map((column) => normalizeCell(headerRow[column]));
   const expected = ['tulisan', 'kode_pelajaran', 'kode_latihan', 'kode_materi_sebelumnya'];
   if (headers.join('|') !== expected.join('|')) {
     throw new Error(`Unexpected workbook headers: ${headers.join(', ')}`);
   }
 
   const rows: SourceRow[] = [];
-  for (let rowNumber = 2; rowNumber <= sheet.rowCount; rowNumber += 1) {
-    const transcription = normalizeCell(sheet.getCell(rowNumber, 1).value);
-    const lessonCode = normalizeCell(sheet.getCell(rowNumber, 2).value).toLowerCase();
-    let exerciseCode = normalizeCell(sheet.getCell(rowNumber, 3).value).toLowerCase();
-    const markerPattern = normalizeCell(sheet.getCell(rowNumber, 4).value) || null;
+  for (let rowIndex = 1; rowIndex < sheet.length; rowIndex += 1) {
+    const source = sheet[rowIndex] ?? [];
+    const excelRow = rowIndex + 1;
+    const transcription = normalizeCell(source[0]);
+    const lessonCode = normalizeCell(source[1]).toLowerCase();
+    let exerciseCode = normalizeCell(source[2]).toLowerCase();
+    const markerPattern = normalizeCell(source[3]) || null;
     if (!transcription && !lessonCode && !exerciseCode && !markerPattern) continue;
 
     const correction = KNOWN_CORRECTIONS.get(`${lessonCode}|${exerciseCode}|${transcription}`);
     if (correction) exerciseCode = correction;
-    rows.push({ excelRow: rowNumber, transcription, lessonCode, exerciseCode, markerPattern });
+    rows.push({ excelRow, transcription, lessonCode, exerciseCode, markerPattern });
   }
   return rows;
 }
@@ -402,18 +401,9 @@ async function queueOrphanedLessonAudio(
   `;
 }
 
-function normalizeCell(value: CellValue): string {
+function normalizeCell(value: CellValue<number> | null | undefined): string {
   if (value === null || value === undefined) return '';
-  if (typeof value === 'object') {
-    if ('text' in value && typeof value.text === 'string') return value.text.trim();
-    if ('richText' in value && Array.isArray(value.richText)) {
-      return value.richText
-        .map((part: { text: string }) => part.text)
-        .join('')
-        .trim();
-    }
-    if ('result' in value) return String(value.result ?? '').trim();
-  }
+  if (value instanceof Date) return value.toISOString();
   return String(value).trim();
 }
 

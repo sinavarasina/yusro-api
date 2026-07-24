@@ -25,6 +25,34 @@ test('package is private and the mobile trust boundary is API-only', async () =>
   assert.equal(dependencies.includes('@hono/node-server'), true);
 });
 
+test('seed tooling uses maintained spreadsheet dependencies', async () => {
+  const packageJson = JSON.parse(await read('package.json')) as {
+    devDependencies?: Record<string, string>;
+    allowScripts?: Record<string, boolean>;
+  };
+  const packageLock = JSON.parse(await read('package-lock.json')) as {
+    packages?: Record<string, { version?: string }>;
+  };
+
+  assert.equal(packageJson.devDependencies?.exceljs, undefined);
+  assert.equal(packageJson.devDependencies?.['read-excel-file'], '9.3.4');
+  assert.equal(packageJson.devDependencies?.['adm-zip'], '0.6.0');
+  assert.equal(packageJson.devDependencies?.['@types/adm-zip'], undefined);
+  assert.equal(packageJson.devDependencies?.tsx, '4.23.1');
+  assert.equal(packageJson.allowScripts?.['esbuild@0.28.1'], true);
+
+  const lockedPackages = packageLock.packages ?? {};
+  assert.equal(lockedPackages['node_modules/exceljs'], undefined);
+  assert.equal(lockedPackages['node_modules/adm-zip']?.version, '0.6.0');
+  assert.equal(lockedPackages['node_modules/@types/adm-zip'], undefined);
+  assert.equal(lockedPackages['node_modules/inflight'], undefined);
+  assert.equal(lockedPackages['node_modules/fstream'], undefined);
+  assert.equal(lockedPackages['node_modules/lodash.isequal'], undefined);
+  assert.notEqual(lockedPackages['node_modules/rimraf']?.version, '2.7.1');
+  assert.notEqual(lockedPackages['node_modules/glob']?.version, '7.2.3');
+  assert.notEqual(lockedPackages['node_modules/uuid']?.version, '8.3.2');
+});
+
 test('database schema is at least 3NF and uses stable lesson identities', async () => {
   const migration = await read('migrations/0000_initial.sql');
   const profileMigration = await read('migrations/0001_profile_details_and_avatars.sql');

@@ -25,12 +25,12 @@ e690f241853a50775cba039fd29ea14c7c75b31b2d76021d7afada6a58afcce8  ./docs/VERIFIC
 5df99d8402df8aa204bcacb3589b8ca522024174161424697fdee67b192787d0  ./docs/openapi.yaml
 47a4adab02a1aa9eeaf8b83f7ea9c41d3f27e888eb0e8ae154c526e1a1efa074  ./migrations/0000_initial.sql
 0090c71c64579b0ab89c16d4299d6e9649b2d68b882040c0d5b19919e78a62e6  ./migrations/0001_profile_details_and_avatars.sql
-d7e387643bf0cdf14a3d167ce29db18a33ddd87ccb41ba4125209077b19504fb  ./package.json
+54735088acce07bd7c6026a72c94608f5e8dc5bbdded76b530820be7e26c519e  ./package.json
 d54a8a562750dc3b31f7f6ddd26a1c563b0d7bf40218eb871db7fdbad7698b78  ./scripts/bootstrap-admin.ts
 349e4175165029c076e8871ad88feacc05702984b7551411369acc70cefa567b  ./scripts/dev-lan.sh
 521f5079e095492da1dc75716f23416dd673420629915dece25f5f82682494e0  ./scripts/migrate.ts
 f2b03debd0b745d02153fd036b7cb93d986472429690a40137d7cd45fd59edba  ./scripts/run-maintenance.ts
-20bdeda2861a75d0aa5f1f2367acbad5b04690ee29f33ed6b21c7e0b8272dc69  ./scripts/seed-yusro.ts
+f61d5680ac990e34e7e1d6da9151dbf67f4443954d6a676ccbb9a0b3d68f3d7c  ./scripts/seed-yusro.ts
 34c366332afb6c70b679c01d2543b11f532a0532e374f2bf0e4c31aae3741e5f  ./src/app.ts
 a24bd7ec0db3902dc23d6f0afb21cf717089ad3ef7ad528514dfc0fa8d177e44  ./src/application/assessment-service.ts
 e3d7bbf773f1efb2c53ad1fb3c5c96552170c0846382871f8454772b3d1459e6  ./src/application/auth-service.ts
@@ -77,7 +77,7 @@ d9da9e4e9bb3711838bd5f0e9cee5874bdb84a12da20c637d4bc435a6b03046b  ./src/infra/db
 7466eaf76b1e148032888b5ca49502c0508a0d03e8cd68c4e61b598780a56508  ./src/infra/security/hmac-opaque-token-codec.ts
 5b0d51a6958daf008af8efca58b94cf7e07ad3b5b648eb4ea0e1d8acf008b048  ./src/infra/storage/s3-object-storage.ts
 6fec4cbb76dc72ad3cf8119f9f9f91be0124453b80c69328af26a5d8f136358a  ./src/server.ts
-88dae304c5226aaf7ccb3dc7db7a180a33a137c9ec10ed9fcd90ec97ebc918f0  ./tests/contracts/project-contract.test.ts
+0b22a0e1efaea54dda13b284e8261cf394fe7a238e5df31768fa481969c75bb4  ./tests/contracts/project-contract.test.ts
 7e3913f6c9152e16ae310942bdd5a54b8babbc4f1978a1c5e48fdb138cf7f27a  ./tests/integration/auth-storage.test.ts
 ea31b63c24cf75ede5beefdb0b86e2338fdd0c0feb95b9ef1bb257819664b330  ./tests/integration/storage.test.ts
 7e5346bb401f130197bfbdb6b074991260c5cad06a6110c1e7649ccedb765c6f  ./tests/unit/assessment-service.test.ts
