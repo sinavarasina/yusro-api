@@ -1,19 +1,20 @@
 # Contributing
 
-## Before Opening a Change
+## Before opening a change
 
 ```bash
-npm install
-npm run quality
+make install
+make quality
+make audit
 ```
 
-## Design Rules
+## Design rules
 
-- The domain and application layers must not import frameworks or database adapters.
-- Routes handle only validation, authorization, and HTTP mapping.
+- Domain and application layers must not import framework or database adapters.
+- Routes handle validation, authorization, and HTTP mapping.
 - Business rules belong in application services.
 - SQL belongs in repositories or migrations.
-- Every persistent lesson identity must use a stable code.
-- API changes that affect Android must update `docs/API.md` and the cache contract.
-- Every bug fix must include a regression test.
-- Do not add a dependency when platform APIs or existing dependencies are sufficient.
+- Persistent lesson identities use stable codes.
+- API changes that affect mobile clients update `docs/API.md` and the cache contract.
+- Bug fixes include regression coverage.
+- Prefer platform APIs and existing dependencies.

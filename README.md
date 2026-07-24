@@ -1,89 +1,83 @@
 # YUSRO API
 
-TypeScript backend for the YUSRO mobile application. The API manages accounts, administrator roles, profiles, learning content, lesson audio, progress, and synchronization of NLP results.
+TypeScript backend for the YUSRO mobile application. It manages accounts, profiles, learning content, lesson audio, progress, and local NLP results.
 
 ## Architecture
 
-- **Hono + TypeScript**: API runtime for Vercel, Node.js, or Podman.
-- **PostgreSQL**: accounts, profiles, content, progress, NLP model metadata, scores, and metrics.
-- **S3-compatible storage**: lesson audio and optional profile images in separate buckets.
-- **Android/iOS**: records audio and runs NLP locally, then submits JSON results.
+- Hono and TypeScript
+- PostgreSQL
+- S3-compatible object storage
+- Podman Compose for local development
 
-## Local Development
+## Local development
 
 ```bash
 cp .env.example .env
-npm install
-npm run quality
-npm run dev:up
+make install
+make up
+make health
 ```
 
-Services:
+Local services:
 
-- API: `http://localhost:8787`
-- PostgreSQL: `localhost:5432`
-- MinIO S3: `http://localhost:9000`
-- MinIO Console: `http://localhost:9001`
+| Service | Address |
+|---|---|
+| API | `http://localhost:8787` |
+| PostgreSQL | `localhost:5432` |
+| MinIO | `http://localhost:9000` |
+| MinIO console | `http://localhost:9001` |
 
-Bootstrap an administrator and seed content:
+## Physical Android device
+
+Start the stack with client-reachable API and S3 URLs:
 
 ```bash
-npm run admin:bootstrap
-npm run seed:yusro -- --xlsx "/path/data_yusro.xlsx" --audio-zip "/path/audio.zip" --apply
+make lan
+make env
 ```
 
-## On-Device NLP Flow
-
-```text
-The app requests an assessment session
-→ the server returns a single-use nonce
-→ the app records and processes audio locally
-→ the app submits scores, metrics, and diagnostic JSON
-→ the server stores the result as client_reported
-```
-
-## Quality Gate
+Override address detection when required:
 
 ```bash
-npm run quality
-npm run test:integration
-npm run audit
+make lan LAN_IP=192.168.1.20
 ```
 
-Concise technical documentation is available in [`docs/`](docs/ARCHITECTURE.md). The complete API contract is available in [`docs/openapi.yaml`](docs/openapi.yaml).
+`S3_ENDPOINT` remains internal to Compose. `S3_PUBLIC_BASE_URL` and `S3_UPLOAD_BASE_URL` must use the laptop LAN address.
 
-## Local network development
-
-Start the stack for an Android device on the same network:
+## Common commands
 
 ```bash
-npm run dev:lan -- --build -d
+make help
+make quality
+make audit
+make logs
+make down
 ```
 
-`dev:lan` detects the laptop IPv4 address and generates a temporary Compose override with
-concrete API and MinIO public URLs. Set `LAN_IP` manually when auto-detection chooses the
-wrong interface:
+`make reset` deletes local PostgreSQL and MinIO data.
+
+## Administration and seed data
 
 ```bash
-LAN_IP=192.168.1.20 npm run dev:lan -- --build -d
+make bootstrap ADMIN_PASSWORD='replace-with-a-strong-password'
+
+make seed \
+  XLSX=/workspace/private-data/data_yusro.xlsx \
+  AUDIO_ZIP=/workspace/private-data/audio.zip
+
+make seed-apply \
+  XLSX=/workspace/private-data/data_yusro.xlsx \
+  AUDIO_ZIP=/workspace/private-data/audio.zip
 ```
 
-Arguments after `--` are forwarded unchanged to `podman compose up`.
+Seed files must be inside the repository because it is mounted at `/workspace` in the API container.
 
-Bootstrap and migration commands validate only the environment values they use. They do not
-fail because of unrelated HTTP or S3 public URL settings.
-
-Bootstrap the first administrator after the containers are healthy:
+## Quality gate
 
 ```bash
-podman compose -f compose.dev.yml exec \
-  -e BOOTSTRAP_ADMIN_EMAIL=admin@yusro.local \
-  -e BOOTSTRAP_ADMIN_PASSWORD='replace-with-a-strong-password' \
-  -e BOOTSTRAP_ADMIN_NAME='Yusro Administrator' \
-  api npm run admin:bootstrap
+make quality
+make integration
+make audit
 ```
 
-
-### Client-reachable uploads
-
-`S3_ENDPOINT` is used by the API inside its network. `S3_UPLOAD_BASE_URL` is used only when signing direct client uploads and must be reachable from the Android device.
+Technical documentation is available in [`docs/`](docs/ARCHITECTURE.md). The API contract is available in [`docs/openapi.yaml`](docs/openapi.yaml).
