@@ -60,11 +60,7 @@ export class ProfileService {
     return this.toResponse({ ...updated, email: actor.email });
   }
 
-  async createAvatarUpload(input: {
-    actor: Actor;
-    mimeType: string;
-    sizeBytes: number;
-  }): Promise<{
+  async createAvatarUpload(input: { actor: Actor; mimeType: string; sizeBytes: number }): Promise<{
     uploadId: string;
     objectKey: string;
     uploadUrl: string;

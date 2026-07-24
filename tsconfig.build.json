@@ -7,13 +7,6 @@
     "sourceMap": true,
     "noEmit": false
   },
-  "include": [
-    "src/**/*.ts"
-  ],
-  "exclude": [
-    "tests",
-    "dist",
-    "dist-test",
-    "node_modules"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["tests", "dist", "dist-test", "node_modules"]
 }

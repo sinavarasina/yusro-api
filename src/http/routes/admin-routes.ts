@@ -11,7 +11,12 @@ import type { ApiEnv } from '../types.js';
 import { parseJson, parseQuery, parseValue } from '../validation.js';
 
 const uuid = z.uuid();
-const email = z.string().trim().email().max(254).transform((value: string) => value.toLowerCase());
+const email = z
+  .string()
+  .trim()
+  .email()
+  .max(254)
+  .transform((value: string) => value.toLowerCase());
 const password = z.string().min(8).max(128);
 
 const userListQuery = z.object({
@@ -48,7 +53,10 @@ const lessonSchema = z.object({
   title: z.string().trim().min(1).max(160),
   subtitle: z.string().trim().max(160).nullable(),
   description: z.string().trim().max(2000).nullable(),
-  previousLessonCode: z.string().regex(/^l\d{3}m\d{3}$/).nullable(),
+  previousLessonCode: z
+    .string()
+    .regex(/^l\d{3}m\d{3}$/)
+    .nullable(),
   sortOrder: z.number().int().min(1),
   isPublished: z.boolean(),
 });
@@ -101,7 +109,10 @@ const modelVersionSchema = z.object({
   platform: z.enum(['android', 'ios']),
   minimumAppVersion: z.string().trim().min(1).max(64).nullable().default(null),
   isActive: z.boolean().default(true),
-  releasedAt: z.string().datetime({ offset: true }).transform((value: string) => new Date(value)),
+  releasedAt: z
+    .string()
+    .datetime({ offset: true })
+    .transform((value: string) => new Date(value)),
 });
 
 const modelVersionPatchSchema = z
@@ -150,10 +161,7 @@ export function createAdminRoutes(
   routes.patch('/users/:userId', async (c) => {
     const input = await parseJson(c, updateUserSchema);
     const userId = parseValue(c.req.param('userId'), uuid, 'User ID');
-    return ok(
-      c,
-      profiles.toResponse(await auth.adminUpdateUser(c.get('actor'), userId, input)),
-    );
+    return ok(c, profiles.toResponse(await auth.adminUpdateUser(c.get('actor'), userId, input)));
   });
 
   routes.delete('/users/:userId', async (c) => {
@@ -187,10 +195,7 @@ export function createAdminRoutes(
 
   routes.get('/lessons/:code/items', async (c) => {
     const query = parseQuery(c.req.query(), includeDeletedQuery);
-    return ok(
-      c,
-      await content.listLessonItems(c.req.param('code'), query.includeDeleted),
-    );
+    return ok(c, await content.listLessonItems(c.req.param('code'), query.includeDeleted));
   });
 
   routes.put('/lesson-items/:id', async (c) => {
@@ -213,19 +218,12 @@ export function createAdminRoutes(
 
   routes.post('/audio/upload-url', async (c) => {
     const input = await parseJson(c, audioUploadSchema);
-    return ok(
-      c,
-      await content.createLessonAudioUpload({ actor: c.get('actor'), ...input }),
-      201,
-    );
+    return ok(c, await content.createLessonAudioUpload({ actor: c.get('actor'), ...input }), 201);
   });
 
   routes.post('/audio/finalize', async (c) => {
     const input = await parseJson(c, audioFinalizeSchema);
-    return ok(
-      c,
-      await content.finalizeLessonAudio({ actor: c.get('actor'), ...input }),
-    );
+    return ok(c, await content.finalizeLessonAudio({ actor: c.get('actor'), ...input }));
   });
 
   routes.delete('/lesson-items/:id/audio', async (c) => {

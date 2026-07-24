@@ -53,15 +53,10 @@ export function createServices(config: AppConfig): AppServices {
     audience: config.auth.audience,
     accessTokenTtlSeconds: config.auth.accessTokenTtlSeconds,
   });
-  const authProvider = new PostgresAuthProvider(
-    sql,
-    new ScryptPasswordHasher(),
-    tokens,
-    {
-      accessTokenTtlSeconds: config.auth.accessTokenTtlSeconds,
-      refreshTokenTtlDays: config.auth.refreshTokenTtlDays,
-    },
-  );
+  const authProvider = new PostgresAuthProvider(sql, new ScryptPasswordHasher(), tokens, {
+    accessTokenTtlSeconds: config.auth.accessTokenTtlSeconds,
+    refreshTokenTtlDays: config.auth.refreshTokenTtlDays,
+  });
   const storage = new S3ObjectStorage({
     endpoint: config.s3.endpoint,
     region: config.s3.region,
@@ -98,19 +93,14 @@ export function createServices(config: AppConfig): AppServices {
         maxMetrics: config.maxAssessmentMetrics,
       },
     ),
-    maintenance: new MaintenanceService(
-      maintenanceRepository,
-      storage,
-      clock,
-      {
-        contentEventRetentionDays: config.contentEventRetentionDays,
-        auditLogRetentionDays: config.auditLogRetentionDays,
-        completedDeletionRetentionDays: config.completedDeletionRetentionDays,
-        assessmentSessionRetentionDays: config.assessmentSessionRetentionDays,
-        deletionLockSeconds: config.maintenanceLockSeconds,
-        orphanAudioGraceMinutes: config.orphanAudioGraceMinutes,
-      },
-    ),
+    maintenance: new MaintenanceService(maintenanceRepository, storage, clock, {
+      contentEventRetentionDays: config.contentEventRetentionDays,
+      auditLogRetentionDays: config.auditLogRetentionDays,
+      completedDeletionRetentionDays: config.completedDeletionRetentionDays,
+      assessmentSessionRetentionDays: config.assessmentSessionRetentionDays,
+      deletionLockSeconds: config.maintenanceLockSeconds,
+      orphanAudioGraceMinutes: config.orphanAudioGraceMinutes,
+    }),
     security: new SecurityService(rateLimits, clock, config.ipHashSecret),
   };
 }

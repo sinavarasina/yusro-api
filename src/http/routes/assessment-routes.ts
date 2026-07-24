@@ -42,7 +42,7 @@ const resultSchema = z.object({
         new Set(metrics.map((metric: MetricInput) => metric.code)).size === metrics.length,
       'Metric codes must be unique.',
     ),
-  details: z.record(z.string(), z.unknown()).default({}),
+  details: z.record(z.string(), z.json()).default({}),
 });
 
 const idempotencyKey = z.string().trim().min(8).max(128);

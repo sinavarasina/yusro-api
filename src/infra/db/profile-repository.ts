@@ -57,7 +57,7 @@ export class PostgresProfileRepository implements ProfileRepository {
       select ${this.sql.unsafe(PROFILE_SELECT)}
       from public.profiles p
       left join public.profile_avatars a on a.user_id = p.user_id
-      where p.user_id = any(${this.sql.array(userIds, 'uuid')})
+      where p.user_id = any(${this.sql.array([...userIds])}::uuid[])
     `;
     return rows.map((row) => mapProfile(row));
   }

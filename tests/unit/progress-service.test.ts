@@ -8,13 +8,22 @@ const now = new Date('2026-07-22T12:00:00.000Z');
 const actor: Actor = { userId: 'user-1', email: 'user@example.com', role: 'user' };
 
 class FixedClock implements Clock {
-  now() { return now; }
+  now() {
+    return now;
+  }
 }
 
 class FakeProgress implements ProgressRepository {
   saved: LessonProgress[] = [];
-  async listForUser(userId: string) { return this.saved.filter((item) => item.userId === userId); }
-  async upsert(input: { userId: string; lessonCode: string; status: 'started' | 'completed'; now: Date }) {
+  async listForUser(userId: string) {
+    return this.saved.filter((item) => item.userId === userId);
+  }
+  async upsert(input: {
+    userId: string;
+    lessonCode: string;
+    status: 'started' | 'completed';
+    now: Date;
+  }) {
     const value: LessonProgress = {
       userId: input.userId,
       lessonCode: input.lessonCode,
@@ -42,13 +51,11 @@ test('progress uses stable lesson code instead of a hash-derived identifier', as
   assert.equal(saved.completedAt?.toISOString(), now.toISOString());
 });
 
-
 test('progress rejects malformed lesson identifiers before repository access', () => {
   const repository = new FakeProgress();
   const service = new ProgressService(repository, new FixedClock());
 
-  assert.throws(
-    () => service.upsert(actor, '12345', 'completed'),
-    { message: 'Lesson code must match lNNNmNNN.' },
-  );
+  assert.throws(() => service.upsert(actor, '12345', 'completed'), {
+    message: 'Lesson code must match lNNNmNNN.',
+  });
 });

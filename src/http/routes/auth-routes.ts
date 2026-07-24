@@ -8,7 +8,12 @@ import { ok } from '../respond.js';
 import type { ApiEnv } from '../types.js';
 import { parseJson } from '../validation.js';
 
-const email = z.string().trim().email().max(254).transform((value: string) => value.toLowerCase());
+const email = z
+  .string()
+  .trim()
+  .email()
+  .max(254)
+  .transform((value: string) => value.toLowerCase());
 const password = z.string().min(8).max(128);
 
 const registerSchema = z.object({
@@ -72,10 +77,10 @@ export function createAuthRoutes(
   return routes;
 }
 
-
 function clientIp(c: { req: { header(name: string): string | undefined } }): string {
   const realIp = c.req.header('x-real-ip')?.trim();
-  const forwarded = c.req.header('x-forwarded-for')
+  const forwarded = c.req
+    .header('x-forwarded-for')
     ?.split(',')
     .map((value) => value.trim())
     .filter(Boolean)

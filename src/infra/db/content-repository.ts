@@ -69,14 +69,19 @@ export class PostgresContentRepository implements ContentRepository {
     };
   }
 
-  async getChanges(afterRevision: number, limit: number): Promise<{
+  async getChanges(
+    afterRevision: number,
+    limit: number,
+  ): Promise<{
     events: ContentEvent[];
     latestRevision: number;
     nextRevision: number;
     hasMore: boolean;
     resetRequired: boolean;
   }> {
-    const bounds = await this.sql<{ oldestRevision: string | number; latestRevision: string | number }[]>`
+    const bounds = await this.sql<
+      { oldestRevision: string | number; latestRevision: string | number }[]
+    >`
       select coalesce(min(revision), 0) as oldest_revision,
              coalesce(max(revision), 0) as latest_revision
       from public.content_events
@@ -269,7 +274,7 @@ export class PostgresContentRepository implements ContentRepository {
       sortOrder: input.sortOrder ?? existing.sortOrder,
       isPublished: input.isPublished ?? existing.isPublished,
       audioAssetId:
-        input.audioAssetId === undefined ? existing.audioAsset?.id ?? null : input.audioAssetId,
+        input.audioAssetId === undefined ? (existing.audioAsset?.id ?? null) : input.audioAssetId,
     });
   }
 

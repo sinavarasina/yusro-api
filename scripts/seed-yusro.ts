@@ -25,9 +25,7 @@ type AudioEntry = {
   sha256: string;
 };
 
-const KNOWN_CORRECTIONS = new Map([
-  ['l001m009|l026|ءَ وَ', 'l027'],
-]);
+const KNOWN_CORRECTIONS = new Map([['l001m009|l026|ءَ وَ', 'l027']]);
 
 const args = parseArgs(process.argv.slice(2));
 if (!args.xlsx || !args.audioZip) {
@@ -75,9 +73,7 @@ async function readRows(path: string): Promise<SourceRow[]> {
     const markerPattern = normalizeCell(sheet.getCell(rowNumber, 4).value) || null;
     if (!transcription && !lessonCode && !exerciseCode && !markerPattern) continue;
 
-    const correction = KNOWN_CORRECTIONS.get(
-      `${lessonCode}|${exerciseCode}|${transcription}`,
-    );
+    const correction = KNOWN_CORRECTIONS.get(`${lessonCode}|${exerciseCode}|${transcription}`);
     if (correction) exerciseCode = correction;
     rows.push({ excelRow: rowNumber, transcription, lessonCode, exerciseCode, markerPattern });
   }
@@ -182,9 +178,10 @@ function buildSeed(rows: SourceRow[], audio: Map<string, AudioEntry>) {
     errors.push(`Audio without matching lesson data: ${unmatchedAudio.join(', ')}`);
   }
   const lessonsWithoutExamples = lessons
-    .filter((lesson) => !items.some(
-      (item) => item.lessonCode === lesson.code && item.itemType === 'example',
-    ))
+    .filter(
+      (lesson) =>
+        !items.some((item) => item.lessonCode === lesson.code && item.itemType === 'example'),
+    )
     .map((lesson) => lesson.code);
   if (lessonsWithoutExamples.length > 0) {
     warnings.push(
@@ -356,14 +353,14 @@ async function pruneMissingSeedContent(
     await tx`
       update public.lesson_items
       set deleted_at = now(), is_published = false, updated_at = now()
-      where lesson_code = any(${sql.array(lessonCodes, 'text')})
-        and not ((lesson_code || '|' || exercise_code) = any(${sql.array(itemKeys, 'text')}))
+      where lesson_code = any(${tx.array(lessonCodes)}::text[])
+        and not ((lesson_code || '|' || exercise_code) = any(${tx.array(itemKeys)}::text[]))
         and deleted_at is null
     `;
     await tx`
       update public.lessons
       set deleted_at = now(), is_published = false, updated_at = now()
-      where not (code = any(${sql.array(lessonCodes, 'text')}))
+      where not (code = any(${tx.array(lessonCodes)}::text[]))
         and deleted_at is null
     `;
   });
@@ -410,7 +407,10 @@ function normalizeCell(value: CellValue): string {
   if (typeof value === 'object') {
     if ('text' in value && typeof value.text === 'string') return value.text.trim();
     if ('richText' in value && Array.isArray(value.richText)) {
-      return value.richText.map((part: { text: string }) => part.text).join('').trim();
+      return value.richText
+        .map((part: { text: string }) => part.text)
+        .join('')
+        .trim();
     }
     if ('result' in value) return String(value.result ?? '').trim();
   }
@@ -420,8 +420,9 @@ function normalizeCell(value: CellValue): string {
 function compareLessonCode(left: string, right: string): number {
   const a = /^l(\d{3})m(\d{3})$/.exec(left);
   const b = /^l(\d{3})m(\d{3})$/.exec(right);
-  return Number(a?.[1] ?? 999) - Number(b?.[1] ?? 999) ||
-    Number(a?.[2] ?? 999) - Number(b?.[2] ?? 999);
+  return (
+    Number(a?.[1] ?? 999) - Number(b?.[1] ?? 999) || Number(a?.[2] ?? 999) - Number(b?.[2] ?? 999)
+  );
 }
 
 function parseArgs(values: string[]) {

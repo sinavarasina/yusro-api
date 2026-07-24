@@ -14,6 +14,7 @@ import type {
   AssessmentStatus,
   AssessmentTrustLevel,
   DevicePlatform,
+  JsonObject,
   ModelVersion,
 } from '../../domain/models.js';
 import type { Database } from './client.js';
@@ -55,7 +56,7 @@ type DetailRow = {
   audioSha256: string | null;
   trustLevel: AssessmentTrustLevel | null;
   submittedAt: Date | null;
-  details: Record<string, unknown> | null;
+  details: JsonObject | null;
 };
 
 type MetricRow = {
@@ -181,7 +182,7 @@ export class PostgresAssessmentRepository implements AssessmentRepository {
     idempotencyKeyHash: string;
     result: AssessmentResult;
     metrics: { code: string; value: number; unit: string | null }[];
-    details: Record<string, unknown>;
+    details: JsonObject;
     now: Date;
   }): Promise<CompleteAssessmentOutcome> {
     return this.sql.begin(async (tx) => {
@@ -309,7 +310,11 @@ function mapDetail(row: DetailRow, metricRows: MetricRow[]): AssessmentDetail {
     updatedAt: row.modelUpdatedAt,
   };
   const result: AssessmentResult | null =
-    row.resultId && row.resultSessionId && row.overallScore !== null && row.trustLevel && row.submittedAt
+    row.resultId &&
+    row.resultSessionId &&
+    row.overallScore !== null &&
+    row.trustLevel &&
+    row.submittedAt
       ? {
           id: row.resultId,
           sessionId: row.resultSessionId,

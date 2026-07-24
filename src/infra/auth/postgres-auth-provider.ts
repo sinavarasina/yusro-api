@@ -8,8 +8,8 @@ import type {
 } from '../../domain/ports.js';
 import type { AuthIdentity, AuthSession } from '../../domain/models.js';
 import type { Database } from '../db/client.js';
-import { ScryptPasswordHasher } from './password-hasher.js';
-import { TokenService } from './token-service.js';
+import type { ScryptPasswordHasher } from './password-hasher.js';
+import type { TokenService } from './token-service.js';
 
 type AccountRow = {
   userId: string;
@@ -104,10 +104,7 @@ export class PostgresAuthProvider implements AuthProvider {
         set revoked_at = now(), last_used_at = now()
         where id = ${session.id}::uuid
       `;
-      return this.issueSession(
-        { userId: session.userId, email: session.email },
-        tx,
-      );
+      return this.issueSession({ userId: session.userId, email: session.email }, tx);
     });
   }
 
@@ -213,9 +210,7 @@ export class PostgresAuthProvider implements AuthProvider {
   ): Promise<AuthSession> {
     const secret = this.tokens.createRefreshSecret();
     const refreshTokenHash = this.tokens.hashRefreshSecret(secret);
-    const expiresAt = new Date(
-      Date.now() + this.options.refreshTokenTtlDays * 24 * 60 * 60 * 1000,
-    );
+    const expiresAt = new Date(Date.now() + this.options.refreshTokenTtlDays * 24 * 60 * 60 * 1000);
     const rows = await database<{ id: string }[]>`
       insert into public.auth_sessions (user_id, refresh_token_hash, expires_at)
       values (${identity.userId}::uuid, ${refreshTokenHash}, ${expiresAt})
@@ -248,13 +243,7 @@ function normalizeEmail(email: string): string {
 
 function parseRefreshToken(token: string): { sessionId: string; secret: string } {
   const [sessionId, secret, extra] = token.split('.');
-  if (
-    !sessionId ||
-    !UUID_PATTERN.test(sessionId) ||
-    !secret ||
-    extra ||
-    secret.length < 32
-  ) {
+  if (!sessionId || !UUID_PATTERN.test(sessionId) || !secret || extra || secret.length < 32) {
     throw unauthenticated('The refresh token is invalid or expired.');
   }
   return { sessionId, secret };
@@ -266,8 +255,7 @@ function safeEqualText(left: string, right: string): boolean {
   return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer);
 }
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isUniqueViolation(error: unknown): boolean {
   return Boolean(error && typeof error === 'object' && 'code' in error && error.code === '23505');

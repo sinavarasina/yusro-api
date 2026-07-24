@@ -7,13 +7,17 @@ const booleanFromString = z
 
 const positiveInteger = z.coerce.number().int().positive();
 
+const concreteUrl = z
+  .url()
+  .refine((value: string) => !/\$\{[^}]+\}/.test(value), { message: 'Invalid URL' });
+
 const databaseEnvironmentSchema = z.object({
   DATABASE_URL: z.string().min(20),
   DATABASE_SSL: booleanFromString.default(true),
 });
 
 const storageWriterEnvironmentSchema = databaseEnvironmentSchema.extend({
-  S3_ENDPOINT: z.url(),
+  S3_ENDPOINT: concreteUrl,
   S3_REGION: z.string().min(1).default('us-east-1'),
   S3_ACCESS_KEY_ID: z.string().min(3),
   S3_SECRET_ACCESS_KEY: z.string().min(8),
@@ -25,15 +29,15 @@ const storageWriterEnvironmentSchema = databaseEnvironmentSchema.extend({
 const schema = storageWriterEnvironmentSchema.extend({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8787),
-  APP_ORIGIN: z.url().default('http://localhost:8787'),
+  APP_ORIGIN: concreteUrl.default('http://localhost:8787'),
   CORS_ORIGINS: z.string().default(''),
   ACCESS_TOKEN_SECRET: z.string().min(32),
   ACCESS_TOKEN_TTL_SECONDS: positiveInteger.max(86_400).default(900),
   REFRESH_TOKEN_TTL_DAYS: positiveInteger.max(365).default(30),
   TOKEN_ISSUER: z.string().min(3).default('yusro-api'),
   TOKEN_AUDIENCE: z.string().min(3).default('yusro-app'),
-  S3_PUBLIC_BASE_URL: z.url(),
-  S3_UPLOAD_BASE_URL: z.url().optional(),
+  S3_PUBLIC_BASE_URL: concreteUrl,
+  S3_UPLOAD_BASE_URL: concreteUrl.optional(),
   CRON_SECRET: z.string().min(32),
   IP_HASH_SECRET: z.string().min(32),
   ASSESSMENT_HASH_SECRET: z.string().min(32),

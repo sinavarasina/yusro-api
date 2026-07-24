@@ -15,14 +15,22 @@ import type {
 } from '../../src/domain/ports.js';
 
 const now = new Date('2026-07-24T00:00:00.000Z');
-const actor: Actor = { userId: '00000000-0000-4000-8000-000000000001', email: 'user@example.com', role: 'user' };
+const actor: Actor = {
+  userId: '00000000-0000-4000-8000-000000000001',
+  email: 'user@example.com',
+  role: 'user',
+};
 
 class FixedClock implements Clock {
-  now() { return now; }
+  now() {
+    return now;
+  }
 }
 
 class FixedIds implements IdGenerator {
-  uuid() { return '00000000-0000-4000-8000-000000000099'; }
+  uuid() {
+    return '00000000-0000-4000-8000-000000000099';
+  }
 }
 
 class FakeProfiles implements ProfileRepository {
@@ -30,14 +38,18 @@ class FakeProfiles implements ProfileRepository {
 
   constructor(private readonly avatars: FakeAvatars) {}
 
-  async ensureProfile() { return this.profile; }
-  async getByUserId(userId: string) {
-    return userId === this.profile.userId
-      ? { ...this.profile, avatar: this.avatars.avatar }
-      : null;
+  async ensureProfile() {
+    return this.profile;
   }
-  async getByUserIds() { return [this.profile]; }
-  async update() { return this.profile; }
+  async getByUserId(userId: string) {
+    return userId === this.profile.userId ? { ...this.profile, avatar: this.avatars.avatar } : null;
+  }
+  async getByUserIds() {
+    return [this.profile];
+  }
+  async update() {
+    return this.profile;
+  }
   async updateSelf(_userId: string, input: SelfProfileUpdateInput) {
     this.profile = {
       ...this.profile,
@@ -47,7 +59,9 @@ class FakeProfiles implements ProfileRepository {
     };
     return this.profile;
   }
-  async touchLastSeen() { return now; }
+  async touchLastSeen() {
+    return now;
+  }
 }
 
 class FakeAvatars implements ProfileAvatarRepository {
@@ -66,7 +80,9 @@ class FakeAvatars implements ProfileAvatarRepository {
     this.reservation = { ...input, status: 'reserved' };
   }
 
-  async getReservation() { return this.reservation; }
+  async getReservation() {
+    return this.reservation;
+  }
 
   async finalizeUpload(input: {
     reservationId: string;
@@ -89,7 +105,9 @@ class FakeAvatars implements ProfileAvatarRepository {
     return this.avatar;
   }
 
-  async removeForUser() { this.avatar = null; }
+  async removeForUser() {
+    this.avatar = null;
+  }
 }
 
 class FakeStorage implements ObjectStorage {
@@ -102,7 +120,9 @@ class FakeStorage implements ObjectStorage {
       expiresAt: new Date(now.getTime() + 900_000),
     };
   }
-  async headObject() { return this.metadata; }
+  async headObject() {
+    return this.metadata;
+  }
   async deleteObject() {}
   publicUrl(bucket: string, objectKey: string) {
     return `https://cdn.example.test/${bucket}/${objectKey}`;
@@ -156,7 +176,7 @@ test('avatar upload is reserved under an opaque public object key', async () => 
 });
 
 test('finalized avatar is exposed as API metadata without storage credentials', async () => {
-  const { instance, profiles, avatars } = service();
+  const { instance } = service();
   await instance.createAvatarUpload({ actor, mimeType: 'image/jpeg', sizeBytes: 1234 });
   const result = await instance.finalizeAvatarUpload({
     actor,

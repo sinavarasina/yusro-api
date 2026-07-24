@@ -205,7 +205,7 @@ export class PostgresMaintenanceRepository implements MaintenanceRepository {
         set status = 'processing', locked_by = ${input.workerId},
             lock_expires_at = ${input.lockUntil}, attempts = attempts + 1,
             updated_at = ${input.now}
-        where id = any(${this.sql.array(ids, 'int8')})
+        where id = any(${tx.array(ids)}::bigint[])
       `;
       return deletions;
     });

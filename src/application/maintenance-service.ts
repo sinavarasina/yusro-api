@@ -15,7 +15,10 @@ export class MaintenanceService {
     },
   ) {}
 
-  async run(workerId = 'maintenance', limit = 100): Promise<{
+  async run(
+    workerId = 'maintenance',
+    limit = 100,
+  ): Promise<{
     expiredAssessmentSessions: number;
     expiredLessonAudioUploads: number;
     expiredProfileAvatarUploads: number;

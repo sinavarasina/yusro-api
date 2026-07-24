@@ -2,7 +2,16 @@ import type { Context } from 'hono';
 import type { z } from 'zod';
 import { badRequest } from '../domain/errors.js';
 
-export async function parseJson<T extends z.ZodType>(c: Context, schema: T): Promise<z.infer<T>> {
+type ExactOptional<T> = T extends object
+  ? { [K in keyof T as undefined extends T[K] ? never : K]: T[K] } & {
+      [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
+    }
+  : T;
+
+export async function parseJson<T extends z.ZodType>(
+  c: Context,
+  schema: T,
+): Promise<ExactOptional<z.output<T>>> {
   let value: unknown;
   try {
     value = await c.req.json();
@@ -18,7 +27,7 @@ export async function parseJson<T extends z.ZodType>(c: Context, schema: T): Pro
       })),
     });
   }
-  return parsed.data;
+  return omitTopLevelUndefined(parsed.data);
 }
 
 export function parseQuery<T extends z.ZodType>(value: unknown, schema: T): z.infer<T> {
@@ -49,4 +58,14 @@ export function parseValue<T extends z.ZodType>(
     });
   }
   return parsed.data;
+}
+
+function omitTopLevelUndefined<T>(value: T): ExactOptional<T> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return value as ExactOptional<T>;
+  }
+
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as ExactOptional<T>;
 }

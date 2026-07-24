@@ -57,18 +57,10 @@ export function createApp(config: AppConfig, services: AppServices): Hono<ApiEnv
   app.route('/v1/me', createMeRoutes(services.auth, services.profiles, services.progress));
   app.route('/v1/progress', createProgressRoutes(services.auth, services.progress));
   app.route('/v1/content', createContentRoutes(services.content));
-  app.route(
-    '/v1/assessments',
-    createAssessmentRoutes(services.auth, services.assessments),
-  );
+  app.route('/v1/assessments', createAssessmentRoutes(services.auth, services.assessments));
   app.route(
     '/v1/admin',
-    createAdminRoutes(
-      services.auth,
-      services.profiles,
-      services.content,
-      services.assessments,
-    ),
+    createAdminRoutes(services.auth, services.profiles, services.content, services.assessments),
   );
   app.route(
     '/internal/maintenance',

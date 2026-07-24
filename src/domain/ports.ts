@@ -13,6 +13,7 @@ import type {
   LessonItem,
   LessonProgress,
   LessonProgressStatus,
+  JsonObject,
   ModelVersion,
   ProfileAvatar,
   Role,
@@ -54,7 +55,10 @@ export interface AuthProvider {
   adminCreateUser(input: AdminCreateUserInput): Promise<AuthIdentity>;
   adminUpdateUser(userId: string, input: AdminUpdateUserInput): Promise<AuthIdentity>;
   adminDeleteUser(userId: string): Promise<void>;
-  adminListUsers(page: number, perPage: number): Promise<{
+  adminListUsers(
+    page: number,
+    perPage: number,
+  ): Promise<{
     users: AuthIdentity[];
     total: number;
   }>;
@@ -89,7 +93,10 @@ export type LessonItemPatch = Partial<Omit<LessonItemWrite, 'id' | 'lessonCode'>
 export interface ContentRepository {
   getLatestRevision(): Promise<number>;
   getSnapshot(): Promise<{ lessons: Lesson[]; items: LessonItem[]; revision: number }>;
-  getChanges(afterRevision: number, limit: number): Promise<{
+  getChanges(
+    afterRevision: number,
+    limit: number,
+  ): Promise<{
     events: ContentEvent[];
     latestRevision: number;
     nextRevision: number;
@@ -118,7 +125,6 @@ export interface ProgressRepository {
     now: Date;
   }): Promise<LessonProgress>;
 }
-
 
 export type ProfileAvatarUploadReservation = {
   id: string;
@@ -232,9 +238,7 @@ export type ModelVersionWrite = {
   releasedAt: Date;
 };
 
-export type ModelVersionPatch = Partial<
-  Omit<ModelVersionWrite, 'id' | 'version' | 'platform'>
->;
+export type ModelVersionPatch = Partial<Omit<ModelVersionWrite, 'id' | 'version' | 'platform'>>;
 
 export interface ModelVersionRepository {
   findActive(input: {
@@ -271,7 +275,7 @@ export interface AssessmentRepository {
     idempotencyKeyHash: string;
     result: AssessmentResult;
     metrics: AssessmentMetricInput[];
-    details: Record<string, unknown>;
+    details: JsonObject;
     now: Date;
   }): Promise<CompleteAssessmentOutcome>;
   getForUser(sessionId: string, userId: string): Promise<AssessmentDetail | null>;
@@ -304,11 +308,7 @@ export interface MaintenanceRepository {
     now: Date;
     limit: number;
   }): Promise<number>;
-  queueOrphanedAudioAssets(input: {
-    olderThan: Date;
-    now: Date;
-    limit: number;
-  }): Promise<number>;
+  queueOrphanedAudioAssets(input: { olderThan: Date; now: Date; limit: number }): Promise<number>;
   claimStorageDeletions(input: {
     workerId: string;
     now: Date;

@@ -1,3 +1,13 @@
+export type JsonValue =
+  | null
+  | string
+  | number
+  | boolean
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+export type JsonObject = { [key: string]: JsonValue };
+
 export type Role = 'user' | 'admin';
 
 export type Actor = {
@@ -119,10 +129,7 @@ export type LessonProgress = {
 
 export type DevicePlatform = 'android' | 'ios';
 export type AssessmentStatus = 'pending' | 'completed' | 'expired';
-export type AssessmentTrustLevel =
-  | 'client_reported'
-  | 'device_attested'
-  | 'server_verified';
+export type AssessmentTrustLevel = 'client_reported' | 'device_attested' | 'server_verified';
 
 export type ModelVersion = {
   id: string;
@@ -172,5 +179,5 @@ export type AssessmentDetail = {
   model: ModelVersion;
   result: AssessmentResult | null;
   metrics: AssessmentMetric[];
-  details: Record<string, unknown>;
+  details: JsonObject;
 };

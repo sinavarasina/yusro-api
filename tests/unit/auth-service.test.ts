@@ -97,15 +97,10 @@ class FakeProfiles implements ProfileRepository {
     this.profile = {
       ...this.profile,
       userId,
-      displayName:
-        input.displayName === undefined ? this.profile.displayName : input.displayName,
+      displayName: input.displayName === undefined ? this.profile.displayName : input.displayName,
       role: input.role ?? this.profile.role,
       disabledAt:
-        input.disabled === undefined
-          ? this.profile.disabledAt
-          : input.disabled
-            ? now
-            : null,
+        input.disabled === undefined ? this.profile.disabledAt : input.disabled ? now : null,
     };
     return this.profile;
   }
@@ -188,11 +183,7 @@ test('admin user creation compensates when profile creation fails', async () => 
 });
 
 test('administrator cannot delete their own account', async () => {
-  const service = new AuthService(
-    new FakeAuthProvider(),
-    new FakeProfiles(),
-    new FixedClock(),
-  );
+  const service = new AuthService(new FakeAuthProvider(), new FakeProfiles(), new FixedClock());
 
   await assert.rejects(
     () =>
@@ -248,11 +239,7 @@ test('register creates a matching application profile', async () => {
 });
 
 test('refresh requires an existing enabled profile', async () => {
-  const service = new AuthService(
-    new FakeAuthProvider(),
-    new FakeProfiles(),
-    new FixedClock(),
-  );
+  const service = new AuthService(new FakeAuthProvider(), new FakeProfiles(), new FixedClock());
   const result = await service.refresh('refresh-token');
   assert.equal(result.session.user.id, 'user-1');
 });
@@ -289,8 +276,8 @@ test('admin update and list map auth identities onto profiles', async () => {
     { userId: 'different-admin', email: 'admin@example.com', role: 'admin' },
     'user-1',
     {
-    email: 'renamed@example.com',
-    displayName: 'Renamed',
+      email: 'renamed@example.com',
+      displayName: 'Renamed',
       role: 'admin',
     },
   );
@@ -303,24 +290,16 @@ test('admin update and list map auth identities onto profiles', async () => {
   assert.equal(listed.users[0]?.email, 'user@example.com');
 });
 
-
-
 test('administrator cannot disable or demote their own active account', async () => {
-  const service = new AuthService(
-    new FakeAuthProvider(),
-    new FakeProfiles(),
-    new FixedClock(),
-  );
+  const service = new AuthService(new FakeAuthProvider(), new FakeProfiles(), new FixedClock());
   const actor = { userId: 'user-1', email: 'admin@example.com', role: 'admin' as const };
 
-  await assert.rejects(
-    () => service.adminUpdateUser(actor, actor.userId, { disabled: true }),
-    { message: 'An administrator cannot disable or demote their own active account.' },
-  );
-  await assert.rejects(
-    () => service.adminUpdateUser(actor, actor.userId, { role: 'user' }),
-    { message: 'An administrator cannot disable or demote their own active account.' },
-  );
+  await assert.rejects(() => service.adminUpdateUser(actor, actor.userId, { disabled: true }), {
+    message: 'An administrator cannot disable or demote their own active account.',
+  });
+  await assert.rejects(() => service.adminUpdateUser(actor, actor.userId, { role: 'user' }), {
+    message: 'An administrator cannot disable or demote their own active account.',
+  });
 });
 
 test('admin can delete another existing user', async () => {
@@ -336,7 +315,6 @@ test('admin can delete another existing user', async () => {
 
   assert.deepEqual(provider.deletedUsers, ['other-user']);
 });
-
 
 test('registration compensates the auth identity when profile persistence fails', async () => {
   const provider = new FakeAuthProvider();

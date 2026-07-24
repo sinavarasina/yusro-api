@@ -36,10 +36,7 @@ test('profile avatar mapper normalizes PostgreSQL bigint strings', () => {
 });
 
 test('unsafe database integers are rejected', () => {
-  assert.throws(
-    () => toSafeInteger('9007199254740992', 'revision'),
-    /not a safe integer/,
-  );
+  assert.throws(() => toSafeInteger('9007199254740992', 'revision'), /not a safe integer/);
   assert.throws(() => toSafeInteger('invalid', 'size_bytes'), /not a safe integer/);
 });
 

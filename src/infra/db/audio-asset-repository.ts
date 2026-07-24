@@ -1,8 +1,5 @@
 import { conflict, notFound } from '../../domain/errors.js';
-import type {
-  AudioAssetRepository,
-  LessonAudioUploadReservation,
-} from '../../domain/ports.js';
+import type { AudioAssetRepository, LessonAudioUploadReservation } from '../../domain/ports.js';
 import type { AudioAsset, LessonItem } from '../../domain/models.js';
 import type { Database } from './client.js';
 import { type DatabaseInteger, toSafeInteger } from './database-values.js';
@@ -152,12 +149,7 @@ export class PostgresAudioAssetRepository implements AudioAssetRepository {
       `;
 
       if (item.audioAssetId && item.audioAssetId !== reservation.id) {
-        await markAssetForDeletion(
-          tx,
-          item.audioAssetId,
-          'lesson_audio_replaced',
-          input.now,
-        );
+        await markAssetForDeletion(tx, item.audioAssetId, 'lesson_audio_replaced', input.now);
       }
 
       return readLessonItem(tx, input.lessonItemId);
@@ -175,12 +167,7 @@ export class PostgresAudioAssetRepository implements AudioAssetRepository {
 
   async softDelete(id: string): Promise<void> {
     await this.sql.begin(async (tx) => {
-      const deleted = await markAssetForDeletion(
-        tx,
-        id,
-        'lesson_audio_removed',
-        new Date(),
-      );
+      const deleted = await markAssetForDeletion(tx, id, 'lesson_audio_removed', new Date());
       if (!deleted) throw notFound('Audio asset was not found.');
     });
   }

@@ -52,24 +52,39 @@ const item: LessonItem = {
 };
 
 class FixedClock implements Clock {
-  now(): Date { return now; }
+  now(): Date {
+    return now;
+  }
 }
 
 class FixedIds implements IdGenerator {
   private value = 0;
-  uuid(): string { this.value += 1; return `00000000-0000-4000-8000-${String(this.value).padStart(12, '0')}`; }
+  uuid(): string {
+    this.value += 1;
+    return `00000000-0000-4000-8000-${String(this.value).padStart(12, '0')}`;
+  }
 }
 
 class FakeTokens implements OpaqueTokenCodec {
-  issue() { return { value: 'nonce-value-which-is-long-enough-123456', digest: 'nonce-digest' }; }
-  digest(value: string) { return `digest:${value}`; }
+  issue() {
+    return { value: 'nonce-value-which-is-long-enough-123456', digest: 'nonce-digest' };
+  }
+  digest(value: string) {
+    return `digest:${value}`;
+  }
 }
 
 class FakeContent implements ContentRepository {
   getLessonItemResult: LessonItem | null = item;
-  async getLessonItem() { return this.getLessonItemResult; }
-  async getLatestRevision() { return 0; }
-  async getSnapshot() { return { lessons: [], items: [], revision: 0 }; }
+  async getLessonItem() {
+    return this.getLessonItemResult;
+  }
+  async getLatestRevision() {
+    return 0;
+  }
+  async getSnapshot() {
+    return { lessons: [], items: [], revision: 0 };
+  }
   async getChanges(): Promise<{
     events: ContentEvent[];
     latestRevision: number;
@@ -85,23 +100,49 @@ class FakeContent implements ContentRepository {
       resetRequired: false,
     };
   }
-  async listLessons(): Promise<Lesson[]> { return []; }
-  async getLesson(): Promise<Lesson | null> { return null; }
-  async upsertLesson(): Promise<Lesson> { throw new Error('unused'); }
-  async patchLesson(): Promise<Lesson> { throw new Error('unused'); }
-  async softDeleteLesson(): Promise<void> { throw new Error('unused'); }
-  async listLessonItems(): Promise<LessonItem[]> { return []; }
-  async upsertLessonItem(): Promise<LessonItem> { throw new Error('unused'); }
-  async patchLessonItem(): Promise<LessonItem> { throw new Error('unused'); }
-  async softDeleteLessonItem(): Promise<void> { throw new Error('unused'); }
-  async attachAudioAsset(): Promise<LessonItem> { throw new Error('unused'); }
+  async listLessons(): Promise<Lesson[]> {
+    return [];
+  }
+  async getLesson(): Promise<Lesson | null> {
+    return null;
+  }
+  async upsertLesson(): Promise<Lesson> {
+    throw new Error('unused');
+  }
+  async patchLesson(): Promise<Lesson> {
+    throw new Error('unused');
+  }
+  async softDeleteLesson(): Promise<void> {
+    throw new Error('unused');
+  }
+  async listLessonItems(): Promise<LessonItem[]> {
+    return [];
+  }
+  async upsertLessonItem(): Promise<LessonItem> {
+    throw new Error('unused');
+  }
+  async patchLessonItem(): Promise<LessonItem> {
+    throw new Error('unused');
+  }
+  async softDeleteLessonItem(): Promise<void> {
+    throw new Error('unused');
+  }
+  async attachAudioAsset(): Promise<LessonItem> {
+    throw new Error('unused');
+  }
 }
 
 class FakeModels implements ModelVersionRepository {
   active: ModelVersion | null = model;
-  async findActive() { return this.active; }
-  async list() { return this.active ? [this.active] : []; }
-  async create(input: ModelVersionWrite) { return { ...input, createdAt: now, updatedAt: now }; }
+  async findActive() {
+    return this.active;
+  }
+  async list() {
+    return this.active ? [this.active] : [];
+  }
+  async create(input: ModelVersionWrite) {
+    return { ...input, createdAt: now, updatedAt: now };
+  }
   async patch(_id: string, input: ModelVersionPatch) {
     if (!this.active) throw new Error('missing');
     this.active = { ...this.active, ...input, updatedAt: now };
@@ -160,7 +201,9 @@ class FakeAssessments implements AssessmentRepository {
     return this.completion;
   }
 
-  async getForUser() { return this.detail; }
+  async getForUser() {
+    return this.detail;
+  }
 }
 
 function factory(options: { maxDetailsBytes?: number; maxMetrics?: number } = {}) {
@@ -205,14 +248,15 @@ test('rejects an unknown or inactive local model', async () => {
   const { service, models } = factory();
   models.active = null;
   await assert.rejects(
-    () => service.createSession({
-      actor,
-      lessonItemId: item.id,
-      modelVersion: model.version,
-      modelSha256: model.sha256,
-      platform: 'android',
-      appVersion: '1.2.3',
-    }),
+    () =>
+      service.createSession({
+        actor,
+        lessonItemId: item.id,
+        modelVersion: model.version,
+        modelSha256: model.sha256,
+        platform: 'android',
+        appVersion: '1.2.3',
+      }),
     { message: 'The local NLP model is not registered or is inactive.' },
   );
 });
@@ -288,24 +332,26 @@ test('rejects invalid scores, duplicate metrics, and oversized diagnostics', asy
     { message: 'Overall score must be between 0 and 100.' },
   );
   await assert.rejects(
-    () => service.submitResult({
-      ...base,
-      overallScore: 90,
-      metrics: [
-        { code: 'timing', value: 80, unit: null },
-        { code: 'timing', value: 81, unit: null },
-      ],
-      details: {},
-    }),
+    () =>
+      service.submitResult({
+        ...base,
+        overallScore: 90,
+        metrics: [
+          { code: 'timing', value: 80, unit: null },
+          { code: 'timing', value: 81, unit: null },
+        ],
+        details: {},
+      }),
     { message: 'NLP metric codes must be unique.' },
   );
   await assert.rejects(
-    () => service.submitResult({
-      ...base,
-      overallScore: 90,
-      metrics: [],
-      details: { veryLong: 'x'.repeat(100) },
-    }),
+    () =>
+      service.submitResult({
+        ...base,
+        overallScore: 90,
+        metrics: [],
+        details: { veryLong: 'x'.repeat(100) },
+      }),
     { message: 'NLP details exceed the configured size limit.' },
   );
 });

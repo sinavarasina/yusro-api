@@ -11,7 +11,9 @@ import type {
 const now = new Date('2026-07-22T12:00:00.000Z');
 
 class FixedClock implements Clock {
-  now() { return now; }
+  now() {
+    return now;
+  }
 }
 
 class FakeRepository implements MaintenanceRepository {
@@ -27,39 +29,54 @@ class FakeRepository implements MaintenanceRepository {
     this.expiresBefore = input.expiresBefore;
     return 2;
   }
-  async expireLessonAudioUploads() { return 3; }
-  async expireProfileAvatarUploads() { return 2; }
-  async queueOrphanedAudioAssets() { return 1; }
-  async claimStorageDeletions() { return this.deletions; }
-  async completeStorageDeletion(input: { id: number }) { this.completed.push(input.id); }
-  async failStorageDeletion(input: { id: number }) { this.failed.push(input.id); }
-  async purgeExpiredRows() { return { sessions: 3, expiredAssessments: 4 }; }
+  async expireLessonAudioUploads() {
+    return 3;
+  }
+  async expireProfileAvatarUploads() {
+    return 2;
+  }
+  async queueOrphanedAudioAssets() {
+    return 1;
+  }
+  async claimStorageDeletions() {
+    return this.deletions;
+  }
+  async completeStorageDeletion(input: { id: number }) {
+    this.completed.push(input.id);
+  }
+  async failStorageDeletion(input: { id: number }) {
+    this.failed.push(input.id);
+  }
+  async purgeExpiredRows() {
+    return { sessions: 3, expiredAssessments: 4 };
+  }
 }
 
 class FakeStorage implements ObjectStorage {
-  async createUploadUrl(): Promise<never> { throw new Error('unused'); }
-  async headObject(): Promise<never> { throw new Error('unused'); }
+  async createUploadUrl(): Promise<never> {
+    throw new Error('unused');
+  }
+  async headObject(): Promise<never> {
+    throw new Error('unused');
+  }
   async deleteObject(_bucket: string, objectKey: string) {
     if (objectKey === 'fail.mp3') throw new Error('temporary storage failure');
   }
-  publicUrl() { return ''; }
+  publicUrl() {
+    return '';
+  }
 }
 
 test('maintenance expires abandoned assessment sessions and cleans dangling audio', async () => {
   const repository = new FakeRepository();
-  const service = new MaintenanceService(
-    repository,
-    new FakeStorage(),
-    new FixedClock(),
-    {
-      contentEventRetentionDays: 90,
-      auditLogRetentionDays: 365,
-      completedDeletionRetentionDays: 30,
-      assessmentSessionRetentionDays: 7,
-      deletionLockSeconds: 300,
-      orphanAudioGraceMinutes: 60,
-    },
-  );
+  const service = new MaintenanceService(repository, new FakeStorage(), new FixedClock(), {
+    contentEventRetentionDays: 90,
+    auditLogRetentionDays: 365,
+    completedDeletionRetentionDays: 30,
+    assessmentSessionRetentionDays: 7,
+    deletionLockSeconds: 300,
+    orphanAudioGraceMinutes: 60,
+  });
 
   const result = await service.run('test-maintenance');
 

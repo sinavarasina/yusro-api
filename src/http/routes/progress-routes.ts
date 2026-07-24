@@ -11,19 +11,13 @@ const schema = z.object({
   status: z.enum(['started', 'completed']),
 });
 
-export function createProgressRoutes(
-  auth: AuthService,
-  progress: ProgressService,
-): Hono<ApiEnv> {
+export function createProgressRoutes(auth: AuthService, progress: ProgressService): Hono<ApiEnv> {
   const routes = new Hono<ApiEnv>();
   routes.use('*', requireAuth(auth));
 
   routes.put('/:lessonCode', async (c) => {
     const input = await parseJson(c, schema);
-    return ok(
-      c,
-      await progress.upsert(c.get('actor'), c.req.param('lessonCode'), input.status),
-    );
+    return ok(c, await progress.upsert(c.get('actor'), c.req.param('lessonCode'), input.status));
   });
 
   return routes;

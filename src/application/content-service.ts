@@ -16,16 +16,18 @@ import type { Actor, Lesson, LessonItem } from '../domain/models.js';
 const ALLOWED_AUDIO_TYPES = new Set(['audio/mpeg', 'audio/mp3']);
 
 export type LessonItemResponse = Omit<LessonItem, 'audioAsset'> & {
-  audio: {
-    available: false;
-    reason: 'AUDIO_NOT_AVAILABLE';
-  } | {
-    available: true;
-    url: string;
-    version: string;
-    mimeType: string;
-    sizeBytes: number;
-  };
+  audio:
+    | {
+        available: false;
+        reason: 'AUDIO_NOT_AVAILABLE';
+      }
+    | {
+        available: true;
+        url: string;
+        version: string;
+        mimeType: string;
+        sizeBytes: number;
+      };
 };
 
 export class ContentService {

@@ -46,24 +46,15 @@ export function createMeRoutes(
 
   routes.post('/avatar/upload-url', async (c) => {
     const input = await parseJson(c, avatarUploadSchema);
-    return ok(
-      c,
-      await profiles.createAvatarUpload({ actor: c.get('actor'), ...input }),
-      201,
-    );
+    return ok(c, await profiles.createAvatarUpload({ actor: c.get('actor'), ...input }), 201);
   });
 
   routes.post('/avatar/finalize', async (c) => {
     const input = await parseJson(c, avatarFinalizeSchema);
-    return ok(
-      c,
-      await profiles.finalizeAvatarUpload({ actor: c.get('actor'), ...input }),
-    );
+    return ok(c, await profiles.finalizeAvatarUpload({ actor: c.get('actor'), ...input }));
   });
 
-  routes.delete('/avatar', async (c) =>
-    ok(c, await profiles.removeAvatar(c.get('actor'))),
-  );
+  routes.delete('/avatar', async (c) => ok(c, await profiles.removeAvatar(c.get('actor'))));
 
   routes.post('/heartbeat', async (c) => {
     const lastSeenAt = await auth.heartbeat(c.get('actor'));

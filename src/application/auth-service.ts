@@ -38,7 +38,10 @@ export class AuthService {
     }
   }
 
-  async login(email: string, password: string): Promise<{
+  async login(
+    email: string,
+    password: string,
+  ): Promise<{
     session: AuthSession;
     profile: UserProfile;
   }> {
@@ -163,7 +166,10 @@ export class AuthService {
     await this.authProvider.adminDeleteUser(userId);
   }
 
-  async adminListUsers(page: number, perPage: number): Promise<{
+  async adminListUsers(
+    page: number,
+    perPage: number,
+  ): Promise<{
     users: UserProfile[];
     total: number;
   }> {

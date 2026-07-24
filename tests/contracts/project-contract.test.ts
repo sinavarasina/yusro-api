@@ -16,7 +16,10 @@ test('package is private and the mobile trust boundary is API-only', async () =>
   const dependencies = Object.keys(packageJson.dependencies ?? {});
 
   assert.equal(packageJson.private, true);
-  assert.equal(dependencies.some((name) => name.includes('firebase')), false);
+  assert.equal(
+    dependencies.some((name) => name.includes('firebase')),
+    false,
+  );
   assert.equal(dependencies.includes('@supabase/supabase-js'), false);
   assert.equal(dependencies.includes('jose'), true);
   assert.equal(dependencies.includes('@hono/node-server'), true);
@@ -29,7 +32,10 @@ test('database schema is at least 3NF and uses stable lesson identities', async 
   assert.match(migration, /create table if not exists public\.app_accounts/);
   assert.match(migration, /create table if not exists public\.profiles/);
   assert.match(migration, /create table if not exists public\.auth_sessions/);
-  assert.match(migration, /profiles \([\s\S]*user_id uuid primary key references public\.app_accounts/);
+  assert.match(
+    migration,
+    /profiles \([\s\S]*user_id uuid primary key references public\.app_accounts/,
+  );
   assert.match(migration, /lessons_code_format check \(code ~ '\^l\[0-9\]\{3\}m\[0-9\]\{3\}\$'\)/);
   assert.match(migration, /primary key \(user_id, lesson_code\)/);
   assert.match(migration, /lesson_items_identity_unique unique \(lesson_code, exercise_code\)/);
@@ -61,7 +67,10 @@ test('local NLP sends JSON only and server stores normalized client-reported res
   assert.match(migration, /create table if not exists public\.assessment_results/);
   assert.match(migration, /create table if not exists public\.assessment_metrics/);
   assert.match(migration, /create table if not exists public\.assessment_payloads/);
-  assert.match(migration, /assessment_results_score_range check \(overall_score between 0 and 100\)/);
+  assert.match(
+    migration,
+    /assessment_results_score_range check \(overall_score between 0 and 100\)/,
+  );
   assert.match(service, /trustLevel: 'client_reported'/);
   assert.match(routes, /POST|routes\.post\('\/:sessionId\/result'/);
   assert.match(app, /\/v1\/assessments/);
@@ -193,11 +202,9 @@ test('LAN development preserves arguments forwarded to Podman Compose', async ()
 
   try {
     await mkdir(fakeBinDirectory);
-    await writeFile(
-      fakePodman,
-      '#!/bin/sh\nprintf "%s\\n" "$@" > "$PODMAN_ARGUMENTS_FILE"\n',
-      { mode: 0o755 },
-    );
+    await writeFile(fakePodman, '#!/bin/sh\nprintf "%s\\n" "$@" > "$PODMAN_ARGUMENTS_FILE"\n', {
+      mode: 0o755,
+    });
 
     const result = spawnSync('sh', ['scripts/dev-lan.sh', '--build', '-d'], {
       cwd: root,

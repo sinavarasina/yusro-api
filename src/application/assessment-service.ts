@@ -13,6 +13,7 @@ import type {
   AssessmentDetail,
   AssessmentMetric,
   DevicePlatform,
+  JsonObject,
   ModelVersion,
 } from '../domain/models.js';
 
@@ -65,9 +66,7 @@ export class AssessmentService {
     }
 
     const now = this.clock.now();
-    const expiresAt = new Date(
-      now.getTime() + this.options.sessionTtlMinutes * 60_000,
-    );
+    const expiresAt = new Date(now.getTime() + this.options.sessionTtlMinutes * 60_000);
     const nonce = this.tokens.issue();
     const session = await this.assessments.createSession({
       id: this.ids.uuid(),
@@ -99,7 +98,7 @@ export class AssessmentService {
     processingDurationMs: number | null;
     audioSha256: string | null;
     metrics: LocalNlpMetric[];
-    details: Record<string, unknown>;
+    details: JsonObject;
   }): Promise<AssessmentDetail> {
     assertScore(input.overallScore);
     assertConfidence(input.confidence);
@@ -139,10 +138,7 @@ export class AssessmentService {
         throw conflict('Assessment session was already completed by another request.');
       case 'completed':
       case 'replayed': {
-        const detail = await this.assessments.getForUser(
-          input.sessionId,
-          input.actor.userId,
-        );
+        const detail = await this.assessments.getForUser(input.sessionId, input.actor.userId);
         if (!detail) throw notFound('Saved assessment result was not found.');
         return detail;
       }
@@ -216,7 +212,7 @@ function assertMetrics(metrics: LocalNlpMetric[], limit: number): void {
   }
 }
 
-function assertDetailsSize(details: Record<string, unknown>, limitBytes: number): void {
+function assertDetailsSize(details: JsonObject, limitBytes: number): void {
   let encoded: string;
   try {
     encoded = JSON.stringify(details);

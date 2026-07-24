@@ -33,8 +33,7 @@ export class ScryptPasswordHasher {
   }
 
   async verify(password: string, encoded: string): Promise<boolean> {
-    const [algorithm, costText, blockText, parallelText, saltText, hashText] =
-      encoded.split('$');
+    const [algorithm, costText, blockText, parallelText, saltText, hashText] = encoded.split('$');
     if (
       algorithm !== 'scrypt' ||
       !costText ||
@@ -85,8 +84,11 @@ function deriveKey(
   });
 }
 
-
-function isSafeScryptConfiguration(cost: number, blockSize: number, parallelization: number): boolean {
+function isSafeScryptConfiguration(
+  cost: number,
+  blockSize: number,
+  parallelization: number,
+): boolean {
   return (
     Number.isSafeInteger(cost) &&
     cost >= 2 ** 14 &&
