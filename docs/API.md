@@ -29,7 +29,10 @@ Every successful response is wrapped in `data`. Private routes require `Authoriz
 - `POST /v1/assessments/{sessionId}/result`
 - `GET /v1/assessments/{sessionId}`
 
-Result submission requires the `Idempotency-Key` header.
+Result submission requires the `Idempotency-Key` header. Existing clients may omit `analysis`.
+Updated Android clients submit `analysis.schemaVersion=1`, containing the reference transcript,
+recognized transcript, 0–100 character/word scores, and per-character/per-word alignment ranges.
+The server stores this object under `details.readingAssessment`.
 
 ## Administration
 
@@ -45,3 +48,6 @@ See `openapi.yaml` for complete request and response schemas.
 ## Profile Images
 
 The API stores only image metadata in PostgreSQL. The client uploads the binary directly to the `profile-avatars` S3 bucket through a short-lived presigned URL. Images are limited to 2 MB and JPEG, PNG, or WebP.
+
+
+Detailed Android request fields and status semantics are documented in [`ASSESSMENT_PAYLOAD_V1.md`](ASSESSMENT_PAYLOAD_V1.md).

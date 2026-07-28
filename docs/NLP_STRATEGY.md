@@ -20,3 +20,19 @@ Initial results use `trustLevel=client_reported`. This is appropriate for self-d
 - Recordings are retained temporarily by the app according to its local policy.
 - The API may receive an optional audio hash, but never the audio binary.
 - Every accepted model must be registered by `version + sha256 + platform`.
+
+
+## Structured Reading Assessment
+
+The result payload may include `analysis` with `schemaVersion=1`. It contains the
+reference text, recognized text, character/word scores, and source ranges used by
+the Android UI to highlight substitutions, omissions, insertions, and diacritic
+mismatches. The API stores this object under `details.readingAssessment`; no audio
+binary is uploaded.
+
+This is ASR-based reading accuracy. It is not a phonetic or tajwid certification
+unless a separate phoneme-level model is introduced and validated.
+
+The default `MAX_ASSESSMENT_DETAILS_BYTES` is 262144 so the structured alignment payload can be
+stored without truncation. Keep a lower deployment-specific limit only when lesson texts are known
+to be short enough for that limit.

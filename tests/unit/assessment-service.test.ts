@@ -219,7 +219,7 @@ function factory(options: { maxDetailsBytes?: number; maxMetrics?: number } = {}
     new FixedClock(),
     {
       sessionTtlMinutes: 15,
-      maxDetailsBytes: options.maxDetailsBytes ?? 65_536,
+      maxDetailsBytes: options.maxDetailsBytes ?? 262_144,
       maxMetrics: options.maxMetrics ?? 50,
     },
   );
@@ -286,6 +286,7 @@ test('persists normalized metrics and diagnostic JSON as client-reported data', 
       { code: 'timing', value: 82.4, unit: 'percent' },
     ],
     details: { phonemes: [{ expected: 'ب', observed: 'ب' }] },
+    analysis: null,
   });
 
   assert.equal(saved.result?.overallScore, 87.5);
@@ -311,6 +312,7 @@ test('returns the existing result for an idempotent replay', async () => {
     audioSha256: null,
     metrics: [],
     details: {},
+    analysis: null,
   });
   assert.equal(saved.result?.overallScore, 80);
 });
@@ -325,6 +327,7 @@ test('rejects invalid scores, duplicate metrics, and oversized diagnostics', asy
     confidence: null,
     processingDurationMs: null,
     audioSha256: null,
+    analysis: null,
   };
 
   await assert.rejects(
@@ -354,4 +357,52 @@ test('rejects invalid scores, duplicate metrics, and oversized diagnostics', asy
       }),
     { message: 'NLP details exceed the configured size limit.' },
   );
+});
+
+test('stores structured reading assessment under the diagnostic payload', async () => {
+  const { service, assessments } = factory();
+  const analysis = {
+    schemaVersion: 1,
+    scoringVersion: 'arabic-grapheme-1.0',
+    referenceText: 'بَ',
+    recognizedText: 'بِ',
+    characterScore: 65,
+    wordScore: 65,
+    characters: [
+      {
+        referenceStart: 0,
+        referenceEnd: 2,
+        expected: 'بَ',
+        observed: 'بِ',
+        status: 'diacritic_mismatch',
+        score: 65,
+      },
+    ],
+    words: [
+      {
+        referenceStart: 0,
+        referenceEnd: 2,
+        expected: 'بَ',
+        observed: 'بِ',
+        status: 'diacritic_mismatch',
+        score: 65,
+      },
+    ],
+  };
+
+  await service.submitResult({
+    actor,
+    sessionId: '00000000-0000-4000-8000-000000000001',
+    nonce: 'nonce-value-which-is-long-enough-123456',
+    idempotencyKey: 'result-attempt-analysis-0001',
+    overallScore: 65,
+    confidence: 0.8,
+    processingDurationMs: 100,
+    audioSha256: null,
+    metrics: [],
+    details: {},
+    analysis,
+  });
+
+  assert.deepEqual(assessments.received?.details, { readingAssessment: analysis });
 });

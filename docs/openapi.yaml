@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: YUSRO API
-  version: 0.3.0
+  version: 0.4.2
   description: API akun, materi, audio materi, progres, dan hasil NLP lokal.
 servers:
   - url: http://localhost:8787
@@ -567,6 +567,52 @@ components:
           maxItems: 50
           items: { $ref: '#/components/schemas/AssessmentMetric' }
         details: { type: object, additionalProperties: true }
+        analysis:
+          oneOf:
+            - { $ref: '#/components/schemas/AssessmentAnalysis' }
+            - { type: 'null' }
+    AssessmentCharacter:
+      type: object
+      required: [referenceStart, referenceEnd, expected, status, score]
+      properties:
+        referenceStart: { type: integer, minimum: 0, maximum: 4096 }
+        referenceEnd: { type: integer, minimum: 0, maximum: 4096 }
+        expected: { type: string, maxLength: 16 }
+        observed: { type: [string, 'null'], maxLength: 16 }
+        status:
+          type: string
+          enum: [correct, diacritic_mismatch, substitution, omission, insertion]
+        score: { type: number, minimum: 0, maximum: 100 }
+    AssessmentWord:
+      type: object
+      required: [referenceStart, referenceEnd, expected, status, score]
+      properties:
+        referenceStart: { type: integer, minimum: 0, maximum: 4096 }
+        referenceEnd: { type: integer, minimum: 0, maximum: 4096 }
+        expected: { type: string, maxLength: 256 }
+        observed: { type: [string, 'null'], maxLength: 256 }
+        status:
+          type: string
+          enum: [correct, diacritic_mismatch, substitution, omission, insertion]
+        score: { type: number, minimum: 0, maximum: 100 }
+    AssessmentAnalysis:
+      type: object
+      required: [schemaVersion, scoringVersion, referenceText, recognizedText, characterScore, wordScore, characters, words]
+      properties:
+        schemaVersion: { type: integer, enum: [1] }
+        scoringVersion: { type: string, minLength: 1, maxLength: 64 }
+        referenceText: { type: string, minLength: 1, maxLength: 4096 }
+        recognizedText: { type: string, maxLength: 4096 }
+        characterScore: { type: number, minimum: 0, maximum: 100 }
+        wordScore: { type: number, minimum: 0, maximum: 100 }
+        characters:
+          type: array
+          maxItems: 1024
+          items: { $ref: '#/components/schemas/AssessmentCharacter' }
+        words:
+          type: array
+          maxItems: 256
+          items: { $ref: '#/components/schemas/AssessmentWord' }
     LessonWrite:
       type: object
       required: [code, step, materialNumber, title, subtitle, description, previousLessonCode, sortOrder, isPublished]

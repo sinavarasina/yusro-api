@@ -99,12 +99,16 @@ export class AssessmentService {
     audioSha256: string | null;
     metrics: LocalNlpMetric[];
     details: JsonObject;
+    analysis: JsonObject | null;
   }): Promise<AssessmentDetail> {
     assertScore(input.overallScore);
     assertConfidence(input.confidence);
     assertProcessingDuration(input.processingDurationMs);
     assertMetrics(input.metrics, this.options.maxMetrics);
-    assertDetailsSize(input.details, this.options.maxDetailsBytes);
+    const details: JsonObject = input.analysis === null
+      ? input.details
+      : { ...input.details, readingAssessment: input.analysis };
+    assertDetailsSize(details, this.options.maxDetailsBytes);
 
     const now = this.clock.now();
     const outcome = await this.assessments.complete({
@@ -123,7 +127,7 @@ export class AssessmentService {
         submittedAt: now,
       },
       metrics: input.metrics,
-      details: input.details,
+      details,
       now,
     });
 

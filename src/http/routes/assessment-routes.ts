@@ -27,6 +27,47 @@ const metricSchema = z.object({
 
 type MetricInput = { code: string; value: number; unit: string | null };
 
+const alignmentStatusSchema = z.enum([
+  'correct',
+  'diacritic_mismatch',
+  'substitution',
+  'omission',
+  'insertion',
+]);
+
+const characterAssessmentSchema = z.object({
+  referenceStart: z.number().int().min(0).max(4096),
+  referenceEnd: z.number().int().min(0).max(4096),
+  expected: z.string().max(16),
+  observed: z.string().max(16).nullable().default(null),
+  status: alignmentStatusSchema,
+  score: z.number().finite().min(0).max(100),
+}).refine((value) => value.referenceEnd >= value.referenceStart, {
+  message: 'Character reference range is invalid.',
+});
+
+const wordAssessmentSchema = z.object({
+  referenceStart: z.number().int().min(0).max(4096),
+  referenceEnd: z.number().int().min(0).max(4096),
+  expected: z.string().max(256),
+  observed: z.string().max(256).nullable().default(null),
+  status: alignmentStatusSchema,
+  score: z.number().finite().min(0).max(100),
+}).refine((value) => value.referenceEnd >= value.referenceStart, {
+  message: 'Word reference range is invalid.',
+});
+
+const assessmentAnalysisSchema = z.object({
+  schemaVersion: z.literal(1),
+  scoringVersion: z.string().trim().min(1).max(64),
+  referenceText: z.string().min(1).max(4096),
+  recognizedText: z.string().max(4096),
+  characterScore: z.number().finite().min(0).max(100),
+  wordScore: z.number().finite().min(0).max(100),
+  characters: z.array(characterAssessmentSchema).max(1024),
+  words: z.array(wordAssessmentSchema).max(256),
+});
+
 const resultSchema = z.object({
   nonce: z.string().min(32).max(256),
   overallScore: z.number().finite().min(0).max(100),
@@ -43,6 +84,7 @@ const resultSchema = z.object({
       'Metric codes must be unique.',
     ),
   details: z.record(z.string(), z.json()).default({}),
+  analysis: assessmentAnalysisSchema.nullable().default(null),
 });
 
 const idempotencyKey = z.string().trim().min(8).max(128);
