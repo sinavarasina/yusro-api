@@ -54,7 +54,10 @@ export function createApp(config: AppConfig, services: AppServices): Hono<ApiEnv
   app.get('/health', (c) => c.json({ status: 'ok', time: new Date().toISOString() }));
 
   app.route('/v1/auth', createAuthRoutes(services.auth, services.profiles, services.security));
-  app.route('/v1/me', createMeRoutes(services.auth, services.profiles, services.progress));
+  app.route(
+    '/v1/me',
+    createMeRoutes(services.auth, services.profiles, services.progress, services.assessments),
+  );
   app.route('/v1/progress', createProgressRoutes(services.auth, services.progress));
   app.route('/v1/content', createContentRoutes(services.auth, services.content));
   app.route('/v1/assessments', createAssessmentRoutes(services.auth, services.assessments));

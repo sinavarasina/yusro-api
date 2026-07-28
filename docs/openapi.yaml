@@ -145,6 +145,26 @@ paths:
       summary: List current user progress
       responses:
         '200': { $ref: '#/components/responses/Success' }
+  /v1/me/assessments:
+    get:
+      tags: [Assessments]
+      security: [{ bearerAuth: [] }]
+      summary: List recent assessment history and overview
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+      responses:
+        '200':
+          description: Recent assessment history
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/SuccessEnvelope' }
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/AssessmentHistory' }
   /v1/progress/{lessonCode}:
     put:
       tags: [Progress]
@@ -616,6 +636,36 @@ components:
           type: array
           maxItems: 256
           items: { $ref: '#/components/schemas/AssessmentWord' }
+    AssessmentHistoryOverview:
+      type: object
+      required: [attemptCount, averageScore, bestScore, assessedItemCount, lessonCount]
+      properties:
+        attemptCount: { type: integer, minimum: 0 }
+        averageScore: { type: number, minimum: 0, maximum: 100 }
+        bestScore: { type: number, minimum: 0, maximum: 100 }
+        assessedItemCount: { type: integer, minimum: 0 }
+        lessonCount: { type: integer, minimum: 0 }
+    AssessmentHistoryItem:
+      type: object
+      required: [sessionId, lessonItemId, lessonCode, exerciseCode, referenceText, overallScore, confidence, modelVersion, submittedAt]
+      properties:
+        sessionId: { type: string, format: uuid }
+        lessonItemId: { type: string, format: uuid }
+        lessonCode: { type: string, pattern: '^l[0-9]{3}m[0-9]{3}$' }
+        exerciseCode: { type: string }
+        referenceText: { type: string }
+        overallScore: { type: number, minimum: 0, maximum: 100 }
+        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        modelVersion: { type: string }
+        submittedAt: { type: string, format: date-time }
+    AssessmentHistory:
+      type: object
+      required: [overview, items]
+      properties:
+        overview: { $ref: '#/components/schemas/AssessmentHistoryOverview' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AssessmentHistoryItem' }
     LessonWrite:
       type: object
       required: [code, step, materialNumber, title, subtitle, description, previousLessonCode, sortOrder, isPublished]

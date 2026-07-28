@@ -156,6 +156,7 @@ class FakeAssessments implements AssessmentRepository {
   detail: AssessmentDetail | null = null;
   completion: CompleteAssessmentOutcome = { kind: 'completed' };
   received: Parameters<AssessmentRepository['complete']>[0] | null = null;
+  historyItems: Awaited<ReturnType<AssessmentRepository['listCompletedForUser']>> = [];
 
   async createSession(input: Parameters<AssessmentRepository['createSession']>[0]) {
     this.session = {
@@ -204,6 +205,10 @@ class FakeAssessments implements AssessmentRepository {
   async getForUser() {
     return this.detail;
   }
+
+  async listCompletedForUser() {
+    return this.historyItems;
+  }
 }
 
 function factory(options: { maxDetailsBytes?: number; maxMetrics?: number } = {}) {
@@ -225,6 +230,45 @@ function factory(options: { maxDetailsBytes?: number; maxMetrics?: number } = {}
   );
   return { service, assessments, models, content };
 }
+
+test('summarizes recent completed assessments for the current user', async () => {
+  const { service, assessments } = factory();
+  assessments.historyItems = [
+    {
+      sessionId: '00000000-0000-4000-8000-000000000011',
+      lessonItemId: item.id,
+      lessonCode: item.lessonCode,
+      exerciseCode: item.exerciseCode,
+      referenceText: item.transcription,
+      overallScore: 80,
+      confidence: 0.8,
+      modelVersion: model.version,
+      submittedAt: now,
+    },
+    {
+      sessionId: '00000000-0000-4000-8000-000000000012',
+      lessonItemId: '00000000-0000-4000-8000-000000000099',
+      lessonCode: 'l001m002',
+      exerciseCode: 'l002',
+      referenceText: 'تَ',
+      overallScore: 100,
+      confidence: 0.9,
+      modelVersion: model.version,
+      submittedAt: now,
+    },
+  ];
+
+  const history = await service.history(actor, 30);
+
+  assert.deepEqual(history.overview, {
+    attemptCount: 2,
+    averageScore: 90,
+    bestScore: 100,
+    assessedItemCount: 2,
+    lessonCount: 2,
+  });
+  assert.equal(history.items.length, 2);
+});
 
 test('creates a short-lived local NLP session without uploading a recording', async () => {
   const { service, assessments } = factory();

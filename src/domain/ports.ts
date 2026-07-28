@@ -1,6 +1,7 @@
 import type {
   Actor,
   AssessmentDetail,
+  AssessmentHistoryItem,
   AssessmentMetric,
   AssessmentResult,
   AssessmentSession,
@@ -289,6 +290,7 @@ export interface AssessmentRepository {
     now: Date;
   }): Promise<CompleteAssessmentOutcome>;
   getForUser(sessionId: string, userId: string): Promise<AssessmentDetail | null>;
+  listCompletedForUser(userId: string, limit: number): Promise<AssessmentHistoryItem[]>;
 }
 
 export interface OpaqueTokenCodec {

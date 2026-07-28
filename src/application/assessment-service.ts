@@ -11,6 +11,7 @@ import type {
 import type {
   Actor,
   AssessmentDetail,
+  AssessmentHistory,
   AssessmentMetric,
   DevicePlatform,
   JsonObject,
@@ -33,6 +34,24 @@ export class AssessmentService {
       maxMetrics: number;
     },
   ) {}
+
+  async history(actor: Actor, limit: number): Promise<AssessmentHistory> {
+    const items = await this.assessments.listCompletedForUser(actor.userId, limit);
+    const scores = items.map((item) => Number(item.overallScore));
+    const averageScore = scores.length === 0
+      ? 0
+      : scores.reduce((total, score) => total + score, 0) / scores.length;
+    return {
+      overview: {
+        attemptCount: items.length,
+        averageScore: Math.round(averageScore * 10) / 10,
+        bestScore: scores.length === 0 ? 0 : Math.max(...scores),
+        assessedItemCount: new Set(items.map((item) => item.lessonItemId)).size,
+        lessonCount: new Set(items.map((item) => item.lessonCode)).size,
+      },
+      items,
+    };
+  }
 
   async createSession(input: {
     actor: Actor;

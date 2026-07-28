@@ -8,6 +8,7 @@ import type {
 } from '../../domain/ports.js';
 import type {
   AssessmentDetail,
+  AssessmentHistoryItem,
   AssessmentMetric,
   AssessmentResult,
   AssessmentSession,
@@ -57,6 +58,12 @@ type DetailRow = {
   trustLevel: AssessmentTrustLevel | null;
   submittedAt: Date | null;
   details: JsonObject | null;
+};
+
+
+type HistoryRow = Omit<AssessmentHistoryItem, 'overallScore' | 'confidence'> & {
+  overallScore: string | number;
+  confidence: string | number | null;
 };
 
 type MetricRow = {
@@ -247,6 +254,36 @@ export class PostgresAssessmentRepository implements AssessmentRepository {
       if (!updated[0]) throw conflict('Assessment session changed during submission.');
       return { kind: 'completed' };
     });
+  }
+
+
+  async listCompletedForUser(userId: string, limit: number): Promise<AssessmentHistoryItem[]> {
+    const rows = await this.sql<HistoryRow[]>`
+      select
+        s.id as session_id,
+        s.lesson_item_id,
+        i.lesson_code,
+        i.exercise_code,
+        i.transcription as reference_text,
+        r.overall_score,
+        r.confidence,
+        m.version as model_version,
+        r.submitted_at
+      from public.assessment_sessions s
+      join public.assessment_results r on r.session_id = s.id
+      join public.lesson_items i on i.id = s.lesson_item_id
+      join public.model_versions m on m.id = s.model_version_id
+      where s.user_id = ${userId}::uuid
+        and s.status = 'completed'
+        and i.deleted_at is null
+      order by r.submitted_at desc
+      limit ${limit}
+    `;
+    return rows.map((row) => ({
+      ...row,
+      overallScore: Number(row.overallScore),
+      confidence: row.confidence === null ? null : Number(row.confidence),
+    }));
   }
 
   async getForUser(sessionId: string, userId: string): Promise<AssessmentDetail | null> {

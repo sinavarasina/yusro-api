@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import type { AssessmentService } from '../../application/assessment-service.js';
 import type { AuthService } from '../../application/auth-service.js';
 import type { ProfileService } from '../../application/profile-service.js';
 import type { ProgressService } from '../../application/progress-service.js';
@@ -33,6 +34,7 @@ export function createMeRoutes(
   auth: AuthService,
   profiles: ProfileService,
   progress: ProgressService,
+  assessments: AssessmentService,
 ): Hono<ApiEnv> {
   const routes = new Hono<ApiEnv>();
   routes.use('*', requireAuth(auth));
@@ -62,6 +64,12 @@ export function createMeRoutes(
   });
 
   routes.get('/progress', async (c) => ok(c, await progress.list(c.get('actor'))));
+
+  routes.get('/assessments', async (c) => {
+    const raw = Number(c.req.query('limit') ?? '30');
+    const limit = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), 100) : 30;
+    return ok(c, await assessments.history(c.get('actor'), limit));
+  });
 
   return routes;
 }

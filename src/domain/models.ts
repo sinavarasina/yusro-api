@@ -174,6 +174,32 @@ export type AssessmentMetric = {
   unit: string | null;
 };
 
+
+export type AssessmentHistoryItem = {
+  sessionId: string;
+  lessonItemId: string;
+  lessonCode: string;
+  exerciseCode: string;
+  referenceText: string;
+  overallScore: number;
+  confidence: number | null;
+  modelVersion: string;
+  submittedAt: Date;
+};
+
+export type AssessmentHistoryOverview = {
+  attemptCount: number;
+  averageScore: number;
+  bestScore: number;
+  assessedItemCount: number;
+  lessonCount: number;
+};
+
+export type AssessmentHistory = {
+  overview: AssessmentHistoryOverview;
+  items: AssessmentHistoryItem[];
+};
+
 export type AssessmentDetail = {
   session: AssessmentSession;
   model: ModelVersion;
