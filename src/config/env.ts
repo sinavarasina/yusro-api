@@ -44,7 +44,7 @@ const schema = storageWriterEnvironmentSchema.extend({
   MAX_JSON_BODY_BYTES: positiveInteger.default(1_048_576),
   MAX_LESSON_AUDIO_BYTES: positiveInteger.default(10_485_760),
   MAX_PROFILE_AVATAR_BYTES: positiveInteger.default(2_097_152),
-  MAX_ASSESSMENT_DETAILS_BYTES: positiveInteger.max(524_288).default(262_144),
+  MAX_ASSESSMENT_DETAILS_BYTES: positiveInteger.max(524_288).default(524_288),
   MAX_ASSESSMENT_METRICS: positiveInteger.max(200).default(50),
   PRESIGNED_URL_TTL_SECONDS: positiveInteger.max(3600).default(900),
   ASSESSMENT_SESSION_TTL_MINUTES: positiveInteger.max(1440).default(15),

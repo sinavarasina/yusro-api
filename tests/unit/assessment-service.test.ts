@@ -219,7 +219,7 @@ function factory(options: { maxDetailsBytes?: number; maxMetrics?: number } = {}
     new FixedClock(),
     {
       sessionTtlMinutes: 15,
-      maxDetailsBytes: options.maxDetailsBytes ?? 262_144,
+      maxDetailsBytes: options.maxDetailsBytes ?? 524_288,
       maxMetrics: options.maxMetrics ?? 50,
     },
   );

@@ -33,6 +33,6 @@ binary is uploaded.
 This is ASR-based reading accuracy. It is not a phonetic or tajwid certification
 unless a separate phoneme-level model is introduced and validated.
 
-The default `MAX_ASSESSMENT_DETAILS_BYTES` is 262144 so the structured alignment payload can be
+The default `MAX_ASSESSMENT_DETAILS_BYTES` is 524288 so the structured alignment payload can be
 stored without truncation. Keep a lower deployment-specific limit only when lesson texts are known
 to be short enough for that limit.
