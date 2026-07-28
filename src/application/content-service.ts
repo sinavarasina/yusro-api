@@ -1,4 +1,10 @@
-import { badRequest, notFound } from '../domain/errors.js';
+import {
+  AppError,
+  audioNotAvailable,
+  audioStorageUnavailable,
+  badRequest,
+  notFound,
+} from '../domain/errors.js';
 import { requireExerciseCode, requireLessonCode } from '../domain/identifiers.js';
 import type {
   AudioAssetRepository,
@@ -10,6 +16,8 @@ import type {
   LessonPatch,
   LessonWrite,
   ObjectStorage,
+  ObjectMetadata,
+  PresignedDownload,
 } from '../domain/ports.js';
 import type { Actor, Lesson, LessonItem } from '../domain/models.js';
 
@@ -28,6 +36,16 @@ export type LessonItemResponse = Omit<LessonItem, 'audioAsset'> & {
         mimeType: string;
         sizeBytes: number;
       };
+};
+
+export type AudioDownloadTicket = {
+  assetId: string;
+  downloadUrl: string;
+  expiresAt: Date;
+  expiresInSeconds: number;
+  etag: string;
+  sizeBytes: number;
+  contentType: string;
 };
 
 export class ContentService {
@@ -218,12 +236,52 @@ export class ContentService {
     return this.toItemResponse(updated);
   }
 
-  async getAudioRedirect(assetId: string): Promise<string> {
+  async createAudioDownloadTicket(assetId: string): Promise<AudioDownloadTicket> {
     const asset = await this.assets.getById(assetId);
     if (!asset || asset.deletedAt || !asset.isPublic) {
-      throw notFound('Audio is not available.');
+      throw audioNotAvailable();
     }
-    return this.storage.publicUrl(asset.bucket, asset.objectKey);
+
+    let metadata: ObjectMetadata;
+    try {
+      metadata = await this.storage.headObject(asset.bucket, asset.objectKey);
+    } catch (error) {
+      if (error instanceof AppError && error.code === 'NOT_FOUND') {
+        throw audioNotAvailable();
+      }
+      throw audioStorageUnavailable(error);
+    }
+
+    const etag = metadata.etag;
+    const metadataIsValid =
+      metadata.sizeBytes > 0 &&
+      metadata.sizeBytes === asset.sizeBytes &&
+      (!asset.etag || asset.etag === etag) &&
+      (!metadata.mimeType || ALLOWED_AUDIO_TYPES.has(metadata.mimeType));
+    if (!metadataIsValid || !etag) {
+      throw audioStorageUnavailable();
+    }
+
+    let download: PresignedDownload;
+    try {
+      download = await this.storage.createDownloadUrl({
+        bucket: asset.bucket,
+        objectKey: asset.objectKey,
+        expiresInSeconds: this.options.presignedUrlTtlSeconds,
+      });
+    } catch (error) {
+      throw audioStorageUnavailable(error);
+    }
+
+    return {
+      assetId: asset.id,
+      downloadUrl: download.url,
+      expiresAt: download.expiresAt,
+      expiresInSeconds: this.options.presignedUrlTtlSeconds,
+      etag,
+      sizeBytes: metadata.sizeBytes,
+      contentType: metadata.mimeType ?? asset.mimeType,
+    };
   }
 
   private toItemResponse(item: LessonItem): LessonItemResponse {
@@ -238,7 +296,7 @@ export class ContentService {
       ...base,
       audio: {
         available: true,
-        url: `/v1/content/audio/${audioAsset.id}`,
+        url: `/v1/content/audio/${audioAsset.id}/download-ticket`,
         version: audioAsset.etag ?? audioAsset.id,
         mimeType: audioAsset.mimeType,
         sizeBytes: audioAsset.sizeBytes,

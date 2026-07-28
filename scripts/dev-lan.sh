@@ -45,7 +45,7 @@ services:
     environment:
       APP_ORIGIN: "http://$lan_ip:8787"
       S3_PUBLIC_BASE_URL: "http://$lan_ip:9000"
-      S3_UPLOAD_BASE_URL: "http://$lan_ip:9000"
+      S3_CLIENT_BASE_URL: "http://$lan_ip:9000"
 EOF_OVERRIDE
 
 printf 'YUSRO API: http://%s:8787\n' "$lan_ip"

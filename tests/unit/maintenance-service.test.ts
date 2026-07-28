@@ -56,6 +56,9 @@ class FakeStorage implements ObjectStorage {
   async createUploadUrl(): Promise<never> {
     throw new Error('unused');
   }
+  async createDownloadUrl(): Promise<never> {
+    throw new Error('unused');
+  }
   async headObject(): Promise<never> {
     throw new Error('unused');
   }

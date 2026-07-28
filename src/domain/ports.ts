@@ -209,6 +209,11 @@ export type PresignedUpload = {
   expiresAt: Date;
 };
 
+export type PresignedDownload = {
+  url: string;
+  expiresAt: Date;
+};
+
 export type ObjectMetadata = {
   sizeBytes: number;
   mimeType: string | null;
@@ -223,6 +228,11 @@ export interface ObjectStorage {
     sizeBytes: number;
     expiresInSeconds: number;
   }): Promise<PresignedUpload>;
+  createDownloadUrl(input: {
+    bucket: string;
+    objectKey: string;
+    expiresInSeconds: number;
+  }): Promise<PresignedDownload>;
   headObject(bucket: string, objectKey: string): Promise<ObjectMetadata>;
   deleteObject(bucket: string, objectKey: string): Promise<void>;
   publicUrl(bucket: string, objectKey: string): string;

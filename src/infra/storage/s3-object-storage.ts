@@ -1,5 +1,6 @@
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -18,16 +19,16 @@ type S3ClientOptions = {
 
 export class S3ObjectStorage implements ObjectStorage {
   private readonly client: S3Client;
-  private readonly uploadClient: S3Client;
+  private readonly clientFacingS3: S3Client;
 
   constructor(
     private readonly options: S3ClientOptions & {
       publicBaseUrl: string;
-      uploadBaseUrl: string;
+      clientBaseUrl: string;
     },
   ) {
     this.client = createClient(options, options.endpoint);
-    this.uploadClient = createClient(options, options.uploadBaseUrl);
+    this.clientFacingS3 = createClient(options, options.clientBaseUrl);
   }
 
   async createUploadUrl(input: {
@@ -43,7 +44,7 @@ export class S3ObjectStorage implements ObjectStorage {
         Key: input.objectKey,
         ContentType: input.mimeType,
       });
-      const url = await getSignedUrl(this.uploadClient, command, {
+      const url = await getSignedUrl(this.clientFacingS3, command, {
         expiresIn: input.expiresInSeconds,
       });
       return {
@@ -55,6 +56,29 @@ export class S3ObjectStorage implements ObjectStorage {
       };
     } catch (error) {
       throw dependencyUnavailable('Could not create an object upload URL.', error);
+    }
+  }
+
+  async createDownloadUrl(input: {
+    bucket: string;
+    objectKey: string;
+    expiresInSeconds: number;
+  }) {
+    try {
+      const url = await getSignedUrl(
+        this.clientFacingS3,
+        new GetObjectCommand({
+          Bucket: input.bucket,
+          Key: input.objectKey,
+        }),
+        { expiresIn: input.expiresInSeconds },
+      );
+      return {
+        url,
+        expiresAt: new Date(Date.now() + input.expiresInSeconds * 1_000),
+      };
+    } catch (error) {
+      throw dependencyUnavailable('Could not create an object download URL.', error);
     }
   }
 

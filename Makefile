@@ -94,7 +94,7 @@ logs:
 	$(COMPOSE) logs -f $(SERVICE)
 
 env:
-	$(COMPOSE) exec api sh -lc 'printf "APP_ORIGIN=%s\n" "$$APP_ORIGIN"; printf "S3_ENDPOINT=%s\n" "$$S3_ENDPOINT"; printf "S3_PUBLIC_BASE_URL=%s\n" "$$S3_PUBLIC_BASE_URL"; printf "S3_UPLOAD_BASE_URL=%s\n" "$$S3_UPLOAD_BASE_URL"'
+	$(COMPOSE) exec api sh -lc 'printf "APP_ORIGIN=%s\n" "$$APP_ORIGIN"; printf "S3_ENDPOINT=%s\n" "$$S3_ENDPOINT"; printf "S3_PUBLIC_BASE_URL=%s\n" "$$S3_PUBLIC_BASE_URL"; printf "S3_CLIENT_BASE_URL=%s\n" "$$S3_CLIENT_BASE_URL"'
 
 health:
 	curl -fsS http://localhost:8787/health

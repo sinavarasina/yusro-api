@@ -7,6 +7,7 @@ TypeScript backend for the YUSRO mobile application. It manages accounts, profil
 - Hono and TypeScript
 - PostgreSQL
 - S3-compatible object storage
+- Private lesson audio with validated short-lived download tickets
 - Podman Compose for local development
 
 ## Local development
@@ -42,7 +43,7 @@ Override address detection when required:
 make lan LAN_IP=192.168.1.20
 ```
 
-`S3_ENDPOINT` remains internal to Compose. `S3_PUBLIC_BASE_URL` and `S3_UPLOAD_BASE_URL` must use the laptop LAN address.
+`S3_ENDPOINT` remains internal to Compose. `S3_CLIENT_BASE_URL` must be reachable by Android because it is used to sign direct upload and download URLs. `S3_PUBLIC_BASE_URL` remains the public profile-avatar base URL.
 
 ## Common commands
 

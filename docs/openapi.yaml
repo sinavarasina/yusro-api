@@ -187,15 +187,18 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 500, default: 250 }
       responses:
         '200': { $ref: '#/components/responses/Success' }
-  /v1/content/audio/{assetId}:
+  /v1/content/audio/{assetId}/download-ticket:
     get:
       tags: [Content]
-      summary: Redirect to public lesson audio
+      security: [{ bearerAuth: [] }]
+      summary: Create a validated short-lived lesson-audio download ticket
       parameters:
         - $ref: '#/components/parameters/UuidAssetId'
       responses:
-        '302': { description: Redirect to S3 object }
+        '200': { $ref: '#/components/responses/Success' }
+        '401': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /v1/assessments/sessions:
     post:
       tags: [Assessments]

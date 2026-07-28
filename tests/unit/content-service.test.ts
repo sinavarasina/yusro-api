@@ -172,6 +172,12 @@ class FakeStorage implements ObjectStorage {
       expiresAt: new Date(now.getTime() + 900_000),
     };
   }
+  async createDownloadUrl() {
+    return {
+      url: 'https://storage.invalid/signed-audio',
+      expiresAt: new Date(now.getTime() + 900_000),
+    };
+  }
   async headObject() {
     return this.metadata;
   }
@@ -192,7 +198,7 @@ test('snapshot explicitly marks missing audio', async () => {
   });
 });
 
-test('lesson audio finalize validates S3 metadata and exposes API redirect URL', async () => {
+test('lesson audio finalize validates S3 metadata and exposes the ticket URL', async () => {
   const { service, content } = serviceFactoryWithFakes();
   const upload = await service.createLessonAudioUpload({
     actor,
@@ -209,7 +215,10 @@ test('lesson audio finalize validates S3 metadata and exposes API redirect URL',
 
   assert.equal(result.audio.available, true);
   if (result.audio.available) {
-    assert.equal(result.audio.url, '/v1/content/audio/11111111-1111-4111-8111-111111111111');
+    assert.equal(
+      result.audio.url,
+      '/v1/content/audio/11111111-1111-4111-8111-111111111111/download-ticket',
+    );
     assert.equal(result.audio.version, 'etag-1');
   }
 });
@@ -342,13 +351,38 @@ test('non-MP3 lesson audio is rejected', async () => {
   );
 });
 
-test('audio redirect resolves only an existing public asset', async () => {
+test('audio ticket validates storage metadata and returns a short-lived signed URL', async () => {
   const { service, assets } = serviceFactoryWithFakes();
   assets.asset = assetFactory('asset-1');
 
-  const url = await service.getAudioRedirect('asset-1');
+  const ticket = await service.createAudioDownloadTicket('asset-1');
 
-  assert.equal(url, 'https://storage.invalid/lesson-audio/lessons/l001m001/c001.mp3');
+  assert.equal(ticket.assetId, 'asset-1');
+  assert.equal(ticket.downloadUrl, 'https://storage.invalid/signed-audio');
+  assert.equal(ticket.etag, 'etag-1');
+  assert.equal(ticket.sizeBytes, 2000);
+  assert.equal(ticket.contentType, 'audio/mpeg');
+  assert.equal(ticket.expiresInSeconds, 900);
+});
+
+test('audio ticket reports unavailable when the asset does not exist', async () => {
+  const { service } = serviceFactoryWithFakes();
+
+  await assert.rejects(
+    () => service.createAudioDownloadTicket('missing-asset'),
+    { code: 'AUDIO_NOT_AVAILABLE', status: 404 },
+  );
+});
+
+test('audio ticket rejects inconsistent object metadata', async () => {
+  const { service, assets, storage } = serviceFactoryWithFakes();
+  assets.asset = assetFactory('asset-1');
+  storage.metadata = { sizeBytes: 1999, mimeType: 'audio/mpeg', etag: 'etag-1' };
+
+  await assert.rejects(
+    () => service.createAudioDownloadTicket('asset-1'),
+    { code: 'AUDIO_STORAGE_UNAVAILABLE', status: 503 },
+  );
 });
 
 test('removing lesson audio detaches metadata and queues storage cleanup', async () => {

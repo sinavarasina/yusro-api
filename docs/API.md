@@ -19,7 +19,7 @@ Every successful response is wrapped in `data`. Private routes require `Authoriz
 
 - `GET /v1/content/snapshot`
 - `GET /v1/content/changes`
-- `GET /v1/content/audio/{assetId}`
+- `GET /v1/content/audio/{assetId}/download-ticket`
 - `GET /v1/me/progress`
 - `PUT /v1/progress/{lessonCode}`
 
@@ -48,6 +48,8 @@ See `openapi.yaml` for complete request and response schemas.
 ## Profile Images
 
 The API stores only image metadata in PostgreSQL. The client uploads the binary directly to the `profile-avatars` S3 bucket through a short-lived presigned URL. Images are limited to 2 MB and JPEG, PNG, or WebP.
+
+Lesson audio remains private. The authenticated download-ticket endpoint verifies the object with S3, then returns a short-lived signed URL, expiry, ETag, size, and MIME type. Audio bytes flow directly from object storage to the client.
 
 
 Detailed Android request fields and status semantics are documented in [`ASSESSMENT_PAYLOAD_V1.md`](ASSESSMENT_PAYLOAD_V1.md).

@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'PAYLOAD_TOO_LARGE'
   | 'AUDIO_NOT_AVAILABLE'
+  | 'AUDIO_STORAGE_UNAVAILABLE'
   | 'DEPENDENCY_UNAVAILABLE'
   | 'INTERNAL_ERROR';
 
@@ -46,6 +47,22 @@ export const forbidden = (message = 'You are not allowed to perform this action.
 
 export const notFound = (message: string): AppError =>
   new AppError({ code: 'NOT_FOUND', message, status: 404 });
+
+export const audioNotAvailable = (): AppError =>
+  new AppError({
+    code: 'AUDIO_NOT_AVAILABLE',
+    message: 'Audio is not available.',
+    status: 404,
+  });
+
+export const audioStorageUnavailable = (cause?: unknown): AppError =>
+  new AppError({
+    code: 'AUDIO_STORAGE_UNAVAILABLE',
+    message: 'Audio storage is temporarily unavailable.',
+    status: 503,
+    expose: true,
+    cause,
+  });
 
 export const conflict = (message: string): AppError =>
   new AppError({ code: 'CONFLICT', message, status: 409 });

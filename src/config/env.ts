@@ -37,7 +37,7 @@ const schema = storageWriterEnvironmentSchema.extend({
   TOKEN_ISSUER: z.string().min(3).default('yusro-api'),
   TOKEN_AUDIENCE: z.string().min(3).default('yusro-app'),
   S3_PUBLIC_BASE_URL: concreteUrl,
-  S3_UPLOAD_BASE_URL: concreteUrl.optional(),
+  S3_CLIENT_BASE_URL: concreteUrl.optional(),
   CRON_SECRET: z.string().min(32),
   IP_HASH_SECRET: z.string().min(32),
   ASSESSMENT_HASH_SECRET: z.string().min(32),
@@ -59,7 +59,7 @@ const schema = storageWriterEnvironmentSchema.extend({
 type DatabaseConfig = Pick<AppConfig, 'databaseUrl' | 'databaseSsl'>;
 
 type SeedConfig = DatabaseConfig & {
-  s3: Omit<AppConfig['s3'], 'publicBaseUrl' | 'uploadBaseUrl'>;
+  s3: Omit<AppConfig['s3'], 'publicBaseUrl' | 'clientBaseUrl'>;
 };
 
 function parseEnvironment<T extends z.ZodType>(
@@ -124,7 +124,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     s3: {
       endpoint: value.S3_ENDPOINT.replace(/\/$/, ''),
       publicBaseUrl: value.S3_PUBLIC_BASE_URL.replace(/\/$/, ''),
-      uploadBaseUrl: (value.S3_UPLOAD_BASE_URL ?? value.S3_ENDPOINT).replace(/\/$/, ''),
+      clientBaseUrl: (value.S3_CLIENT_BASE_URL ?? value.S3_ENDPOINT).replace(/\/$/, ''),
       region: value.S3_REGION,
       accessKeyId: value.S3_ACCESS_KEY_ID,
       secretAccessKey: value.S3_SECRET_ACCESS_KEY,

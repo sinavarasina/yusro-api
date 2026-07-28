@@ -158,6 +158,8 @@ test('Podman development stack contains only API, PostgreSQL and lesson S3 stora
   assert.match(compose, /api:/);
   assert.match(compose, /lesson-audio/);
   assert.match(compose, /profile-avatars/);
+  assert.match(compose, /mc anonymous set none local\/lesson-audio/);
+  assert.match(compose, /mc anonymous set download local\/profile-avatars/);
   assert.doesNotMatch(compose, /pronunciation-temporary|nlp-worker/);
   assert.match(compose, /until mc alias set/);
   assert.match(compose, /condition: service_completed_successfully/);
@@ -173,10 +175,11 @@ test('Vercel entrypoint remains a small Fetch-compatible adapter', async () => {
   assert.ok(vercel.functions?.['src/index.ts']);
 });
 
-test('presigned uploads use a client-reachable endpoint and bind content type', async () => {
+test('presigned transfers use a client-reachable endpoint and uploads bind content type', async () => {
   const storage = await read('src/infra/storage/s3-object-storage.ts');
-  assert.match(storage, /uploadBaseUrl/);
-  assert.match(storage, /this\.uploadClient/);
+  assert.match(storage, /clientBaseUrl/);
+  assert.match(storage, /this\.clientFacingS3/);
+  assert.match(storage, /GetObjectCommand/);
   assert.match(storage, /ContentType: input\.mimeType/);
   assert.doesNotMatch(storage, /ContentLength: input\.sizeBytes/);
   assert.doesNotMatch(storage, /'content-length'/);
@@ -217,7 +220,7 @@ test('LAN development generates concrete public URLs before Compose starts', asy
 
   assert.match(script, /APP_ORIGIN: "http:\/\/\$lan_ip:8787"/);
   assert.match(script, /S3_PUBLIC_BASE_URL: "http:\/\/\$lan_ip:9000"/);
-  assert.match(script, /S3_UPLOAD_BASE_URL: "http:\/\/\$lan_ip:9000"/);
+  assert.match(script, /S3_CLIENT_BASE_URL: "http:\/\/\$lan_ip:9000"/);
   assert.match(script, /\.compose\.lan\.generated\.yml/);
   assert.doesNotMatch(script, /set -- \$lan_ip/);
 });

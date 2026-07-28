@@ -64,7 +64,7 @@ export function createServices(config: AppConfig): AppServices {
     secretAccessKey: config.s3.secretAccessKey,
     forcePathStyle: config.s3.forcePathStyle,
     publicBaseUrl: config.s3.publicBaseUrl,
-    uploadBaseUrl: config.s3.uploadBaseUrl,
+    clientBaseUrl: config.s3.clientBaseUrl,
   });
 
   return {

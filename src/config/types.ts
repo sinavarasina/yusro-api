@@ -15,7 +15,7 @@ export type AppConfig = {
   s3: {
     endpoint: string;
     publicBaseUrl: string;
-    uploadBaseUrl: string;
+    clientBaseUrl: string;
     region: string;
     accessKeyId: string;
     secretAccessKey: string;

@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
+import type { AuthService } from '../../application/auth-service.js';
 import type { ContentService } from '../../application/content-service.js';
+import { requireAuth } from '../middleware/auth.js';
 import { ok } from '../respond.js';
 import type { ApiEnv } from '../types.js';
 import { parseQuery, parseValue } from '../validation.js';
@@ -12,7 +14,7 @@ const syncQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(250),
 });
 
-export function createContentRoutes(content: ContentService): Hono<ApiEnv> {
+export function createContentRoutes(auth: AuthService, content: ContentService): Hono<ApiEnv> {
   const routes = new Hono<ApiEnv>();
 
   routes.get('/snapshot', async (c) => {
@@ -26,11 +28,12 @@ export function createContentRoutes(content: ContentService): Hono<ApiEnv> {
     return ok(c, snapshot);
   });
 
-  routes.get('/audio/:assetId', async (c) => {
+  routes.use('/audio/*', requireAuth(auth));
+
+  routes.get('/audio/:assetId/download-ticket', async (c) => {
     const assetId = parseValue(c.req.param('assetId'), uuid, 'Audio asset ID');
-    const target = await content.getAudioRedirect(assetId);
-    c.header('Cache-Control', 'public, max-age=300');
-    return c.redirect(target, 302);
+    c.header('Cache-Control', 'private, no-store');
+    return ok(c, await content.createAudioDownloadTicket(assetId));
   });
 
   routes.get('/changes', async (c) => {

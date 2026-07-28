@@ -13,7 +13,7 @@ const runtimeEnvironment = {
   APP_ORIGIN: 'http://10.199.184.25:8787',
   S3_ENDPOINT: 'http://minio:9000',
   S3_PUBLIC_BASE_URL: 'http://10.199.184.25:9000',
-  S3_UPLOAD_BASE_URL: 'http://10.199.184.25:9000',
+  S3_CLIENT_BASE_URL: 'http://10.199.184.25:9000',
   S3_REGION: 'us-east-1',
   S3_ACCESS_KEY_ID: 'minio-user',
   S3_SECRET_ACCESS_KEY: 'minio-password',
@@ -66,5 +66,5 @@ test('the running API can expose a separate client upload endpoint', () => {
   const config = loadConfig(runtimeEnvironment);
 
   assert.equal(config.s3.endpoint, 'http://minio:9000');
-  assert.equal(config.s3.uploadBaseUrl, 'http://10.199.184.25:9000');
+  assert.equal(config.s3.clientBaseUrl, 'http://10.199.184.25:9000');
 });

@@ -120,6 +120,9 @@ class FakeStorage implements ObjectStorage {
       expiresAt: new Date(now.getTime() + 900_000),
     };
   }
+  async createDownloadUrl(): Promise<never> {
+    throw new Error('unused');
+  }
   async headObject() {
     return this.metadata;
   }
