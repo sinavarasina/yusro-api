@@ -185,6 +185,7 @@ export type AssessmentHistoryItem = {
   confidence: number | null;
   modelVersion: string;
   submittedAt: Date;
+  analysis: JsonObject | null;
 };
 
 export type AssessmentHistoryOverview = {

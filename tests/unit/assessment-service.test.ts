@@ -244,6 +244,7 @@ test('summarizes recent completed assessments for the current user', async () =>
       confidence: 0.8,
       modelVersion: model.version,
       submittedAt: now,
+      analysis: null,
     },
     {
       sessionId: '00000000-0000-4000-8000-000000000012',
@@ -255,6 +256,16 @@ test('summarizes recent completed assessments for the current user', async () =>
       confidence: 0.9,
       modelVersion: model.version,
       submittedAt: now,
+      analysis: {
+        schemaVersion: 1,
+        scoringVersion: 'arabic-grapheme-1.0',
+        referenceText: 'تَ',
+        recognizedText: 'تَ',
+        characterScore: 100,
+        wordScore: 100,
+        characters: [],
+        words: [],
+      },
     },
   ];
 
@@ -268,6 +279,8 @@ test('summarizes recent completed assessments for the current user', async () =>
     lessonCount: 2,
   });
   assert.equal(history.items.length, 2);
+  assert.equal(history.items[0]?.analysis, null);
+  assert.equal(history.items[1]?.analysis?.recognizedText, 'تَ');
 });
 
 test('creates a short-lived local NLP session without uploading a recording', async () => {

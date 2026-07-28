@@ -268,11 +268,13 @@ export class PostgresAssessmentRepository implements AssessmentRepository {
         r.overall_score,
         r.confidence,
         m.version as model_version,
-        r.submitted_at
+        r.submitted_at,
+        p.details -> 'readingAssessment' as analysis
       from public.assessment_sessions s
       join public.assessment_results r on r.session_id = s.id
       join public.lesson_items i on i.id = s.lesson_item_id
       join public.model_versions m on m.id = s.model_version_id
+      left join public.assessment_payloads p on p.result_id = r.id
       where s.user_id = ${userId}::uuid
         and s.status = 'completed'
         and i.deleted_at is null
