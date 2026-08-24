@@ -7,12 +7,16 @@ LAN_IP ?=
 ADMIN_EMAIL ?= admin@yusro.local
 ADMIN_NAME ?= Yusro Administrator
 ADMIN_PASSWORD ?=
+MODEL_CATALOG ?= model-catalog.json
+MODEL_PLATFORM ?= android
+MODEL_ACTIVE ?= true
+MODEL_MIN_APP_VERSION ?=
 XLSX ?=
 AUDIO_ZIP ?=
 
 .PHONY: help install format lint typecheck test integration build quality audit \
 	up lan down restart restart-lan reset ps logs env health s3-health shell \
-	migrate bootstrap seed seed-apply maintenance
+	migrate bootstrap bootstrap-model bootstrap-all seed seed-apply maintenance
 
 help:
 	@printf '%s\n' \
@@ -33,7 +37,9 @@ help:
 		'  make s3-health               Check the MinIO health endpoint' \
 		'  make shell                   Open a shell in the API container' \
 		'  make migrate                 Run database migrations' \
-		'  make bootstrap ADMIN_PASSWORD=...  Create the first administrator' \
+		'  make bootstrap ADMIN_PASSWORD=...  Bootstrap admin + default NLP model' \
+		'  make bootstrap-model MODEL_CATALOG=...  Register model from catalog' \
+		'  make bootstrap-all ADMIN_PASSWORD=...  Alias for bootstrap' \
 		'  make seed XLSX=... AUDIO_ZIP=...   Validate seed inputs' \
 		'  make seed-apply XLSX=... AUDIO_ZIP=...  Apply seed data' \
 		'  make maintenance             Run maintenance tasks'
@@ -117,6 +123,22 @@ bootstrap:
 		-e BOOTSTRAP_ADMIN_PASSWORD="$(ADMIN_PASSWORD)" \
 		-e BOOTSTRAP_ADMIN_NAME="$(ADMIN_NAME)" \
 		api npm run admin:bootstrap
+	$(MAKE) bootstrap-model \
+		MODEL_CATALOG="$(MODEL_CATALOG)" \
+		MODEL_PLATFORM="$(MODEL_PLATFORM)" \
+		MODEL_ACTIVE="$(MODEL_ACTIVE)" \
+		MODEL_MIN_APP_VERSION="$(MODEL_MIN_APP_VERSION)"
+
+bootstrap-model:
+	@test -f "$(MODEL_CATALOG)" || { echo "Model catalog not found: $(MODEL_CATALOG)" >&2; exit 2; }
+	$(COMPOSE) exec \
+		-e MODEL_CATALOG="/workspace/$(MODEL_CATALOG)" \
+		-e MODEL_PLATFORM="$(MODEL_PLATFORM)" \
+		-e MODEL_ACTIVE="$(MODEL_ACTIVE)" \
+		-e MODEL_MIN_APP_VERSION="$(MODEL_MIN_APP_VERSION)" \
+		api npm run model:bootstrap
+
+bootstrap-all: bootstrap
 
 seed:
 	@test -n "$(XLSX)" || { echo 'XLSX is required.' >&2; exit 2; }
