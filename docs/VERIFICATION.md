@@ -10,7 +10,7 @@ The archive passed the following checks:
 - 27 OpenAPI paths with no missing schema references;
 - no worker route, recording-upload route, or recording bucket;
 - scores restricted to `0–100`, normalized metrics, and nonce/idempotency-protected submissions;
-- Podman Compose limited to the API, PostgreSQL, and MinIO for lesson audio.
+- Podman Compose limited to the API, PostgreSQL, and RustFS for lesson audio.
 
 The npm registry returned HTTP 503 in the archive-generation environment. Therefore, the following checks remain mandatory after dependencies can be installed:
 

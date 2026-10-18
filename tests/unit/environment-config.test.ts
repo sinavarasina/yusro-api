@@ -11,12 +11,12 @@ const runtimeEnvironment = {
   ...databaseEnvironment,
   NODE_ENV: 'development',
   APP_ORIGIN: 'http://10.199.184.25:8787',
-  S3_ENDPOINT: 'http://minio:9000',
+  S3_ENDPOINT: 'http://rustfs:9000',
   S3_PUBLIC_BASE_URL: 'http://10.199.184.25:9000',
   S3_CLIENT_BASE_URL: 'http://10.199.184.25:9000',
   S3_REGION: 'us-east-1',
-  S3_ACCESS_KEY_ID: 'minio-user',
-  S3_SECRET_ACCESS_KEY: 'minio-password',
+  S3_ACCESS_KEY_ID: 'rustfs-user',
+  S3_SECRET_ACCESS_KEY: 'rustfs-password',
   S3_FORCE_PATH_STYLE: 'true',
   ACCESS_TOKEN_SECRET: '12345678901234567890123456789012',
   CRON_SECRET: '12345678901234567890123456789012',
@@ -38,16 +38,16 @@ test('database commands validate only database configuration', () => {
 test('the seeder validates database and S3 writer configuration only', () => {
   const config = loadSeedConfig({
     ...databaseEnvironment,
-    S3_ENDPOINT: 'http://minio:9000/',
+    S3_ENDPOINT: 'http://rustfs:9000/',
     S3_REGION: 'us-east-1',
-    S3_ACCESS_KEY_ID: 'minio-user',
-    S3_SECRET_ACCESS_KEY: 'minio-password',
+    S3_ACCESS_KEY_ID: 'rustfs-user',
+    S3_SECRET_ACCESS_KEY: 'rustfs-password',
     S3_FORCE_PATH_STYLE: 'true',
     LESSON_AUDIO_BUCKET: 'lesson-audio',
     S3_PUBLIC_BASE_URL: 'not-used-by-the-seeder',
   });
 
-  assert.equal(config.s3.endpoint, 'http://minio:9000');
+  assert.equal(config.s3.endpoint, 'http://rustfs:9000');
   assert.equal(config.s3.lessonAudioBucket, 'lesson-audio');
 });
 
@@ -65,6 +65,6 @@ test('the running API still rejects malformed public URLs', () => {
 test('the running API can expose a separate client upload endpoint', () => {
   const config = loadConfig(runtimeEnvironment);
 
-  assert.equal(config.s3.endpoint, 'http://minio:9000');
+  assert.equal(config.s3.endpoint, 'http://rustfs:9000');
   assert.equal(config.s3.clientBaseUrl, 'http://10.199.184.25:9000');
 });

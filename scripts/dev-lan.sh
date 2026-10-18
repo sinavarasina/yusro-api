@@ -51,4 +51,5 @@ EOF_OVERRIDE
 printf 'YUSRO API: http://%s:8787\n' "$lan_ip"
 printf 'Lesson audio: http://%s:9000\n' "$lan_ip"
 
-podman compose -f compose.dev.yml -f "$override_file" up "$@"
+container_engine=${CONTAINER_ENGINE:-${ENGINE:-podman}}
+"$container_engine" compose -f compose.dev.yml -f "$override_file" up "$@"

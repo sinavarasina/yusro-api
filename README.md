@@ -8,7 +8,7 @@ TypeScript backend for the YUSRO mobile application. It manages accounts, profil
 - PostgreSQL
 - S3-compatible object storage
 - Private lesson audio with validated short-lived download tickets
-- Podman Compose for local development
+- Podman / Docker Compose for local development
 
 ## Local development
 
@@ -19,14 +19,20 @@ make up
 make health
 ```
 
+By default `make` uses `podman`. To use Docker instead, pass `CONTAINER_ENGINE=docker` (or set `export CONTAINER_ENGINE=docker`):
+
+```bash
+make up CONTAINER_ENGINE=docker
+```
+
 Local services:
 
 | Service | Address |
 |---|---|
 | API | `http://localhost:8787` |
 | PostgreSQL | `localhost:5432` |
-| MinIO | `http://localhost:9000` |
-| MinIO console | `http://localhost:9001` |
+| RustFS | `http://localhost:9000` |
+| RustFS console | `http://localhost:9001` |
 
 ## Physical Android device
 
@@ -55,7 +61,7 @@ make logs
 make down
 ```
 
-`make reset` deletes local PostgreSQL and MinIO data.
+`make reset` deletes local PostgreSQL and RustFS data.
 
 ## Administration and seed data
 

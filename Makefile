@@ -1,7 +1,8 @@
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
-COMPOSE ?= podman compose -f compose.dev.yml
+CONTAINER_ENGINE ?= $(or $(ENGINE),podman)
+COMPOSE ?= $(CONTAINER_ENGINE) compose -f compose.dev.yml
 SERVICE ?= api
 LAN_IP ?=
 ADMIN_EMAIL ?= admin@yusro.local
@@ -22,6 +23,9 @@ help:
 	@printf '%s\n' \
 		'YUSRO API commands' \
 		'' \
+		'Configuration:' \
+		'  CONTAINER_ENGINE=podman|docker Container engine (default: podman, alias: ENGINE)' \
+		'' \
 		'  make install                 Install locked dependencies' \
 		'  make quality                 Run the full quality gate' \
 		'  make audit                   Audit all and production dependencies' \
@@ -34,7 +38,7 @@ help:
 		'  make logs                    Follow API logs' \
 		'  make env                     Show API and S3 endpoint configuration' \
 		'  make health                  Check the API health endpoint' \
-		'  make s3-health               Check the MinIO health endpoint' \
+		'  make s3-health               Check the RustFS health endpoint' \
 		'  make shell                   Open a shell in the API container' \
 		'  make migrate                 Run database migrations' \
 		'  make bootstrap ADMIN_PASSWORD=...  Bootstrap admin + default NLP model' \
@@ -76,18 +80,18 @@ up:
 	$(COMPOSE) up -d --build
 
 lan:
-	@LAN_IP="$(LAN_IP)" npm run dev:lan -- --build -d
+	@CONTAINER_ENGINE="$(CONTAINER_ENGINE)" LAN_IP="$(LAN_IP)" npm run dev:lan -- --build -d
 
 down:
 	$(COMPOSE) down
 
 restart:
-	$(MAKE) down
-	$(MAKE) up
+	$(MAKE) down CONTAINER_ENGINE="$(CONTAINER_ENGINE)"
+	$(MAKE) up CONTAINER_ENGINE="$(CONTAINER_ENGINE)"
 
 restart-lan:
-	$(MAKE) down
-	$(MAKE) lan LAN_IP="$(LAN_IP)"
+	$(MAKE) down CONTAINER_ENGINE="$(CONTAINER_ENGINE)"
+	$(MAKE) lan CONTAINER_ENGINE="$(CONTAINER_ENGINE)" LAN_IP="$(LAN_IP)"
 
 reset:
 	$(COMPOSE) down -v
@@ -107,7 +111,7 @@ health:
 	@printf '\n'
 
 s3-health:
-	curl -fsS http://localhost:9000/minio/health/live
+	curl -fsS http://localhost:9000/health
 	@printf '\n'
 
 shell:
@@ -124,6 +128,7 @@ bootstrap:
 		-e BOOTSTRAP_ADMIN_NAME="$(ADMIN_NAME)" \
 		api npm run admin:bootstrap
 	$(MAKE) bootstrap-model \
+		CONTAINER_ENGINE="$(CONTAINER_ENGINE)" \
 		MODEL_CATALOG="$(MODEL_CATALOG)" \
 		MODEL_PLATFORM="$(MODEL_PLATFORM)" \
 		MODEL_ACTIVE="$(MODEL_ACTIVE)" \

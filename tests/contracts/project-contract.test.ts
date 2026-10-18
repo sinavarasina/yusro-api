@@ -154,14 +154,14 @@ test('dangling audio and abandoned sessions have scheduled cleanup', async () =>
 test('Podman development stack contains only API, PostgreSQL and lesson S3 storage', async () => {
   const compose = await read('compose.dev.yml');
   assert.match(compose, /postgres:/);
-  assert.match(compose, /minio:/);
+  assert.match(compose, /rustfs:/);
   assert.match(compose, /api:/);
   assert.match(compose, /lesson-audio/);
   assert.match(compose, /profile-avatars/);
-  assert.match(compose, /mc anonymous set none local\/lesson-audio/);
-  assert.match(compose, /mc anonymous set download local\/profile-avatars/);
+  assert.match(compose, /rc anonymous set none local\/lesson-audio/);
+  assert.match(compose, /rc anonymous set download local\/profile-avatars/);
   assert.doesNotMatch(compose, /pronunciation-temporary|nlp-worker/);
-  assert.match(compose, /until mc alias set/);
+  assert.match(compose, /until rc alias set/);
   assert.match(compose, /condition: service_completed_successfully/);
 });
 
@@ -260,6 +260,46 @@ test('LAN development preserves arguments forwarded to Podman Compose', async ()
       '-d',
     ]);
     await assert.rejects(access(resolve(root, '.compose.lan.generated.yml')));
+  } finally {
+    await rm(temporaryDirectory, { force: true, recursive: true });
+  }
+});
+
+test('LAN development supports custom CONTAINER_ENGINE environment variable', async () => {
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'yusro-dev-lan-docker-'));
+  const fakeBinDirectory = join(temporaryDirectory, 'bin');
+  const argumentsFile = join(temporaryDirectory, 'docker-arguments.txt');
+  const fakeDocker = join(fakeBinDirectory, 'docker');
+
+  try {
+    await mkdir(fakeBinDirectory);
+    await writeFile(fakeDocker, '#!/bin/sh\nprintf "%s\\n" "$@" > "$DOCKER_ARGUMENTS_FILE"\n', {
+      mode: 0o755,
+    });
+
+    const result = spawnSync('sh', ['scripts/dev-lan.sh', '--build', '-d'], {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        CONTAINER_ENGINE: 'docker',
+        LAN_IP: '10.199.184.25',
+        PATH: `${fakeBinDirectory}${delimiter}${process.env.PATH ?? ''}`,
+        DOCKER_ARGUMENTS_FILE: argumentsFile,
+      },
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual((await readFile(argumentsFile, 'utf8')).trim().split('\n'), [
+      'compose',
+      '-f',
+      'compose.dev.yml',
+      '-f',
+      '.compose.lan.generated.yml',
+      'up',
+      '--build',
+      '-d',
+    ]);
   } finally {
     await rm(temporaryDirectory, { force: true, recursive: true });
   }
