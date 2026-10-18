@@ -42,7 +42,7 @@ help:
 		'  make shell                   Open a shell in the API container' \
 		'  make migrate                 Run database migrations' \
 		'  make bootstrap ADMIN_PASSWORD=...  Bootstrap admin + default NLP model' \
-		'  make bootstrap-model MODEL_CATALOG=...  Register model from catalog' \
+		'  make bootstrap-model MODEL_CATALOG=...  Register model (relative or absolute path)' \
 		'  make bootstrap-all ADMIN_PASSWORD=...  Alias for bootstrap' \
 		'  make seed XLSX=... AUDIO_ZIP=...   Validate seed inputs' \
 		'  make seed-apply XLSX=... AUDIO_ZIP=...  Apply seed data' \
@@ -136,12 +136,25 @@ bootstrap:
 
 bootstrap-model:
 	@test -f "$(MODEL_CATALOG)" || { echo "Model catalog not found: $(MODEL_CATALOG)" >&2; exit 2; }
-	$(COMPOSE) exec \
-		-e MODEL_CATALOG="/workspace/$(MODEL_CATALOG)" \
-		-e MODEL_PLATFORM="$(MODEL_PLATFORM)" \
-		-e MODEL_ACTIVE="$(MODEL_ACTIVE)" \
-		-e MODEL_MIN_APP_VERSION="$(MODEL_MIN_APP_VERSION)" \
-		api npm run model:bootstrap
+	@_catalog="$(MODEL_CATALOG)"; \
+	case "$$_catalog" in \
+	  /*) \
+	    _container_path="/run/model-catalog.json"; \
+	    $(CONTAINER_ENGINE) compose -f compose.dev.yml run --rm --no-deps \
+	      -v "$$_catalog:$$_container_path:ro" \
+	      -e MODEL_CATALOG="$$_container_path" \
+	      -e MODEL_PLATFORM="$(MODEL_PLATFORM)" \
+	      -e MODEL_ACTIVE="$(MODEL_ACTIVE)" \
+	      -e MODEL_MIN_APP_VERSION="$(MODEL_MIN_APP_VERSION)" \
+	      api npm run model:bootstrap ;; \
+	  *) \
+	    $(CONTAINER_ENGINE) compose -f compose.dev.yml exec \
+	      -e MODEL_CATALOG="/workspace/$$_catalog" \
+	      -e MODEL_PLATFORM="$(MODEL_PLATFORM)" \
+	      -e MODEL_ACTIVE="$(MODEL_ACTIVE)" \
+	      -e MODEL_MIN_APP_VERSION="$(MODEL_MIN_APP_VERSION)" \
+	      api npm run model:bootstrap ;; \
+	esac
 
 bootstrap-all: bootstrap
 
