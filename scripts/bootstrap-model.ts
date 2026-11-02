@@ -33,59 +33,67 @@ if (platform !== 'android' && platform !== 'ios') {
 }
 
 const catalog = await readCatalog(catalogPath);
-const model = selectModel(catalog, platform);
+const modelsToRegister = selectModels(catalog, platform, process.env.MODEL_VERSION);
 
 const config = loadDatabaseConfig();
 const sql = createDatabase(config.databaseUrl, config.databaseSsl);
 
 try {
-  const rows = await sql<{
-    id: string;
-    version: string;
-    sha256: string;
-    platform: string;
-    isActive: boolean;
-  }[]>`
-    insert into public.model_versions (
-      version,
-      sha256,
-      platform,
-      minimum_app_version,
-      is_active,
-      released_at
-    ) values (
-      ${model.modelVersion},
-      ${model.sha256},
-      ${platform}::public.device_platform,
-      ${minimumAppVersion},
-      ${isActive},
-      now()
-    )
-    on conflict (version, platform) do update set
-      sha256 = excluded.sha256,
-      minimum_app_version = excluded.minimum_app_version,
-      is_active = excluded.is_active,
-      released_at = excluded.released_at,
-      updated_at = now()
-    returning id, version, sha256, platform, is_active as "isActive"
-  `;
+  const registeredModels = [];
+  for (const model of modelsToRegister) {
+    const rows = await sql<
+      {
+        id: string;
+        version: string;
+        sha256: string;
+        platform: string;
+        isActive: boolean;
+      }[]
+    >`
+      insert into public.model_versions (
+        version,
+        sha256,
+        platform,
+        minimum_app_version,
+        is_active,
+        released_at
+      ) values (
+        ${model.modelVersion},
+        ${model.sha256.toLowerCase()},
+        ${platform}::public.device_platform,
+        ${minimumAppVersion},
+        ${isActive},
+        now()
+      )
+      on conflict (version, platform) do update set
+        sha256 = excluded.sha256,
+        minimum_app_version = excluded.minimum_app_version,
+        is_active = excluded.is_active,
+        released_at = excluded.released_at,
+        updated_at = now()
+      returning id, version, sha256, platform, is_active as "isActive"
+    `;
 
-  const registered = rows[0];
-  if (!registered) throw new Error('Model version could not be registered.');
+    const registered = rows[0];
+    if (!registered)
+      throw new Error(`Model version ${model.modelVersion} could not be registered.`);
 
-  console.log(JSON.stringify({
-    catalog: catalogPath,
-    displayName: model.displayName,
-    version: registered.version,
-    sha256: registered.sha256,
-    platform: registered.platform,
-    isActive: registered.isActive,
-    runtime: model.runtime,
-    format: model.format,
-    quantization: model.quantization ?? null,
-    assetPath: model.assetPath,
-    sizeBytes: model.sizeBytes,
-  }, null, 2));
+    registeredModels.push({
+      catalog: catalogPath,
+      displayName: model.displayName,
+      version: registered.version,
+      sha256: registered.sha256,
+      platform: registered.platform,
+      isActive: registered.isActive,
+      runtime: model.runtime,
+      format: model.format,
+      quantization: model.quantization ?? null,
+      assetPath: model.assetPath,
+      sizeBytes: model.sizeBytes,
+    });
+  }
+
+  console.log(JSON.stringify(registeredModels, null, 2));
 } finally {
   await sql.end({ timeout: 5 });
 }
@@ -116,32 +124,44 @@ async function readCatalog(path: string): Promise<ModelCatalog> {
   return value as unknown as ModelCatalog;
 }
 
-function selectModel(catalog: ModelCatalog, requestedPlatform: string): ModelCatalogEntry {
+function selectModels(
+  catalog: ModelCatalog,
+  requestedPlatform: string,
+  specificVersion?: string,
+): ModelCatalogEntry[] {
   const candidates = catalog.models.filter((entry) => {
     if (!isRecord(entry) || entry.schemaVersion !== 1) return false;
     if (!entry.platforms) return true;
-    return Array.isArray(entry.platforms)
-      && entry.platforms.map(String).map((value) => value.toLowerCase()).includes(requestedPlatform);
+    return (
+      Array.isArray(entry.platforms) &&
+      entry.platforms
+        .map(String)
+        .map((value) => value.toLowerCase())
+        .includes(requestedPlatform)
+    );
   });
 
-  const model = catalog.defaultModelVersion
-    ? candidates.find((entry) => entry.modelVersion === catalog.defaultModelVersion)
-    : candidates[0];
+  if (candidates.length === 0) {
+    throw new Error(`No models found in catalog for platform "${requestedPlatform}".`);
+  }
 
-  if (!model) {
+  const selected = specificVersion
+    ? candidates.filter((entry) => entry.modelVersion === specificVersion)
+    : candidates;
+
+  if (selected.length === 0) {
     throw new Error(
-      `No model found for platform "${requestedPlatform}"` +
-      (catalog.defaultModelVersion
-        ? ` and defaultModelVersion "${catalog.defaultModelVersion}".`
-        : '.'),
+      `Model version "${specificVersion}" not found in catalog for platform "${requestedPlatform}".`,
     );
   }
 
-  if (!/^[a-f0-9]{64}$/i.test(model.sha256)) {
-    throw new Error(`Invalid SHA-256 for model "${model.modelVersion}".`);
+  for (const model of selected) {
+    if (!/^[a-f0-9]{64}$/i.test(model.sha256)) {
+      throw new Error(`Invalid SHA-256 for model "${model.modelVersion}".`);
+    }
   }
 
-  return model;
+  return selected;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
