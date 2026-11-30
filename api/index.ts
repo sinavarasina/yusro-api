@@ -3,7 +3,7 @@
 // All paths are rewritten to this function via vercel.json; Hono routes them.
 import app from '../src/index.js';
 
-const handler = (request: Request): Promise<Response> => app.fetch(request);
+const handler = async (request: Request): Promise<Response> => app.fetch(request);
 
 export const GET = handler;
 export const POST = handler;
