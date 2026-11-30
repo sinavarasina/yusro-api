@@ -1,12 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import { conflict, unauthenticated } from '../../domain/errors.js';
+import type { AuthIdentity, AuthSession } from '../../domain/models.js';
 import type {
   AdminCreateUserInput,
   AdminUpdateUserInput,
   AuthProvider,
   RegisterInput,
 } from '../../domain/ports.js';
-import type { AuthIdentity, AuthSession } from '../../domain/models.js';
 import type { Database } from '../db/client.js';
 import type { ScryptPasswordHasher } from './password-hasher.js';
 import type { TokenService } from './token-service.js';

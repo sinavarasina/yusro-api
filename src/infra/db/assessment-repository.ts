@@ -1,12 +1,5 @@
 import { conflict, notFound } from '../../domain/errors.js';
 import type {
-  AssessmentRepository,
-  CompleteAssessmentOutcome,
-  ModelVersionPatch,
-  ModelVersionRepository,
-  ModelVersionWrite,
-} from '../../domain/ports.js';
-import type {
   AssessmentDetail,
   AssessmentHistoryItem,
   AssessmentMetric,
@@ -18,6 +11,13 @@ import type {
   JsonObject,
   ModelVersion,
 } from '../../domain/models.js';
+import type {
+  AssessmentRepository,
+  CompleteAssessmentOutcome,
+  ModelVersionPatch,
+  ModelVersionRepository,
+  ModelVersionWrite,
+} from '../../domain/ports.js';
 import type { Database } from './client.js';
 
 type ModelRow = ModelVersion;
@@ -59,7 +59,6 @@ type DetailRow = {
   submittedAt: Date | null;
   details: JsonObject | null;
 };
-
 
 type HistoryRow = Omit<AssessmentHistoryItem, 'overallScore' | 'confidence'> & {
   overallScore: string | number;
@@ -255,7 +254,6 @@ export class PostgresAssessmentRepository implements AssessmentRepository {
       return { kind: 'completed' };
     });
   }
-
 
   async listCompletedForUser(userId: string, limit: number): Promise<AssessmentHistoryItem[]> {
     const rows = await this.sql<HistoryRow[]>`

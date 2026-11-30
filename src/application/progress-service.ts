@@ -1,6 +1,6 @@
 import { requireLessonCode } from '../domain/identifiers.js';
-import type { Clock, ProgressRepository } from '../domain/ports.js';
 import type { Actor, LessonProgressStatus } from '../domain/models.js';
+import type { Clock, ProgressRepository } from '../domain/ports.js';
 
 export class ProgressService {
   constructor(

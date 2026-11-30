@@ -30,7 +30,7 @@
     "dev:down": "podman compose -f compose.dev.yml down",
     "dev:reset": "podman compose -f compose.dev.yml down -v && podman compose -f compose.dev.yml up -d --build",
     "dev:logs": "podman compose -f compose.dev.yml logs -f api",
-    "test:integration": "npm run test:integration:compile && RUN_INTEGRATION=true node --test dist-integration/tests/integration/**/*.test.js",
+    "test:integration": "npm run test:integration:compile && RUN_INTEGRATION=true node --env-file-if-exists=.env.test --test dist-integration/tests/integration/**/*.test.js",
     "test:integration:compile": "tsc -p tsconfig.integration.json",
     "maintenance": "tsx scripts/run-maintenance.ts",
     "model:bootstrap": "tsx scripts/bootstrap-model.ts"

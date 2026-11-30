@@ -1,9 +1,9 @@
 import { conflict, notFound } from '../../domain/errors.js';
+import type { ProfileAvatar } from '../../domain/models.js';
 import type {
   ProfileAvatarRepository,
   ProfileAvatarUploadReservation,
 } from '../../domain/ports.js';
-import type { ProfileAvatar } from '../../domain/models.js';
 import type { Database } from './client.js';
 import { type DatabaseInteger, toSafeInteger } from './database-values.js';
 import { mapProfileAvatar, type ProfileAvatarRow } from './row-mappers.js';

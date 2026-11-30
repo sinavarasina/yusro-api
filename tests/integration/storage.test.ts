@@ -48,7 +48,7 @@ test('S3 adapter signs, verifies, and deletes a lesson audio object', {
       expiresInSeconds: 60,
     });
     const downloaded = await fetch(download.url);
-    assert.equal(downloaded.ok, true, await downloaded.text());
+    assert.equal(downloaded.ok, true);
     assert.deepEqual(new Uint8Array(await downloaded.arrayBuffer()), body);
   } finally {
     await storage.deleteObject(config.s3.lessonAudioBucket, objectKey);

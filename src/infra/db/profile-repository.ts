@@ -1,10 +1,10 @@
 import { notFound } from '../../domain/errors.js';
+import type { Role, UserProfile } from '../../domain/models.js';
 import type {
   AdminUpdateUserInput,
   ProfileRepository,
   SelfProfileUpdateInput,
 } from '../../domain/ports.js';
-import type { Role, UserProfile } from '../../domain/models.js';
 import type { Database } from './client.js';
 import { toSqlNullable } from './database-values.js';
 import { mapProfile, type ProfileRow } from './row-mappers.js';

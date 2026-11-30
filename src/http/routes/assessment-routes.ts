@@ -35,27 +35,31 @@ const alignmentStatusSchema = z.enum([
   'insertion',
 ]);
 
-const characterAssessmentSchema = z.object({
-  referenceStart: z.number().int().min(0).max(4096),
-  referenceEnd: z.number().int().min(0).max(4096),
-  expected: z.string().max(16),
-  observed: z.string().max(16).nullable().default(null),
-  status: alignmentStatusSchema,
-  score: z.number().finite().min(0).max(100),
-}).refine((value) => value.referenceEnd >= value.referenceStart, {
-  message: 'Character reference range is invalid.',
-});
+const characterAssessmentSchema = z
+  .object({
+    referenceStart: z.number().int().min(0).max(4096),
+    referenceEnd: z.number().int().min(0).max(4096),
+    expected: z.string().max(16),
+    observed: z.string().max(16).nullable().default(null),
+    status: alignmentStatusSchema,
+    score: z.number().finite().min(0).max(100),
+  })
+  .refine((value) => value.referenceEnd >= value.referenceStart, {
+    message: 'Character reference range is invalid.',
+  });
 
-const wordAssessmentSchema = z.object({
-  referenceStart: z.number().int().min(0).max(4096),
-  referenceEnd: z.number().int().min(0).max(4096),
-  expected: z.string().max(256),
-  observed: z.string().max(256).nullable().default(null),
-  status: alignmentStatusSchema,
-  score: z.number().finite().min(0).max(100),
-}).refine((value) => value.referenceEnd >= value.referenceStart, {
-  message: 'Word reference range is invalid.',
-});
+const wordAssessmentSchema = z
+  .object({
+    referenceStart: z.number().int().min(0).max(4096),
+    referenceEnd: z.number().int().min(0).max(4096),
+    expected: z.string().max(256),
+    observed: z.string().max(256).nullable().default(null),
+    status: alignmentStatusSchema,
+    score: z.number().finite().min(0).max(100),
+  })
+  .refine((value) => value.referenceEnd >= value.referenceStart, {
+    message: 'Word reference range is invalid.',
+  });
 
 const assessmentAnalysisSchema = z.object({
   schemaVersion: z.literal(1),

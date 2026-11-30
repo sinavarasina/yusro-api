@@ -1,6 +1,6 @@
 import { notFound } from '../../domain/errors.js';
-import type { ProgressRepository } from '../../domain/ports.js';
 import type { LessonProgress } from '../../domain/models.js';
+import type { ProgressRepository } from '../../domain/ports.js';
 import type { Database } from './client.js';
 
 export class PostgresProgressRepository implements ProgressRepository {

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { loadConfig } from '../../src/config/env.js';
-import { PostgresAuthProvider } from '../../src/infra/auth/postgres-auth-provider.js';
 import { ScryptPasswordHasher } from '../../src/infra/auth/password-hasher.js';
+import { PostgresAuthProvider } from '../../src/infra/auth/postgres-auth-provider.js';
 import { TokenService } from '../../src/infra/auth/token-service.js';
 import { createDatabase } from '../../src/infra/db/client.js';
 

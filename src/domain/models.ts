@@ -174,7 +174,6 @@ export type AssessmentMetric = {
   unit: string | null;
 };
 
-
 export type AssessmentHistoryItem = {
   sessionId: string;
   lessonItemId: string;

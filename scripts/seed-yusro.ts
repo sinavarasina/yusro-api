@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import AdmZip from 'adm-zip';
-import { readSheet, type CellValue } from 'read-excel-file/node';
+import { type CellValue, readSheet } from 'read-excel-file/node';
 import { loadSeedConfig } from '../src/config/env.js';
 import { createDatabase } from '../src/infra/db/client.js';
 

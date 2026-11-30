@@ -1,5 +1,5 @@
-import type { MiddlewareHandler } from 'hono';
 import { randomUUID } from 'node:crypto';
+import type { MiddlewareHandler } from 'hono';
 import { AppError } from '../../domain/errors.js';
 import type { ApiEnv } from '../types.js';
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AuthService } from '../../src/application/auth-service.js';
+import type { AuthIdentity, AuthSession, UserProfile } from '../../src/domain/models.js';
 import type {
   AdminCreateUserInput,
   AdminUpdateUserInput,
@@ -9,7 +10,6 @@ import type {
   ProfileRepository,
   RegisterInput,
 } from '../../src/domain/ports.js';
-import type { AuthIdentity, AuthSession, UserProfile } from '../../src/domain/models.js';
 
 const now = new Date('2026-07-22T12:00:00.000Z');
 

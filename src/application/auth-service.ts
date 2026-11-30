@@ -1,4 +1,5 @@
 import { conflict, forbidden, notFound, unauthenticated } from '../domain/errors.js';
+import type { Actor, AuthSession, UserProfile } from '../domain/models.js';
 import type {
   AdminCreateUserInput,
   AdminUpdateUserInput,
@@ -7,7 +8,6 @@ import type {
   ProfileRepository,
   RegisterInput,
 } from '../domain/ports.js';
-import type { Actor, AuthSession, UserProfile } from '../domain/models.js';
 
 export class AuthService {
   constructor(

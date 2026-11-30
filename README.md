@@ -75,6 +75,9 @@ make seed \
 make seed-apply \
   XLSX=/workspace/private-data/data_yusro.xlsx \
   AUDIO_ZIP=/workspace/private-data/audio.zip
+
+# Register on-device model catalog:
+npm run bootstrap:model
 ```
 
 Seed files must be inside the repository because it is mounted at `/workspace` in the API container.

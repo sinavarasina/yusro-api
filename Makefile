@@ -1,7 +1,7 @@
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
 
-CONTAINER_ENGINE ?= $(or $(ENGINE),podman)
+CONTAINER_ENGINE ?= $(or $(ENGINE),$(shell if podman info >/dev/null 2>&1 && [ -S /run/user/$$(id -u)/podman/podman.sock -o -S /run/podman/podman.sock ]; then echo podman; elif docker info >/dev/null 2>&1; then echo docker; else echo podman; fi))
 COMPOSE ?= $(CONTAINER_ENGINE) compose -f compose.dev.yml
 SERVICE ?= api
 LAN_IP ?=

@@ -59,11 +59,7 @@ export class S3ObjectStorage implements ObjectStorage {
     }
   }
 
-  async createDownloadUrl(input: {
-    bucket: string;
-    objectKey: string;
-    expiresInSeconds: number;
-  }) {
+  async createDownloadUrl(input: { bucket: string; objectKey: string; expiresInSeconds: number }) {
     try {
       const url = await getSignedUrl(
         this.clientFacingS3,

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { notFound } from '../../domain/errors.js';
+import type { Actor, ContentEvent, Lesson, LessonItem } from '../../domain/models.js';
 import type {
   ContentRepository,
   LessonItemPatch,
@@ -7,15 +8,14 @@ import type {
   LessonPatch,
   LessonWrite,
 } from '../../domain/ports.js';
-import type { Actor, ContentEvent, Lesson, LessonItem } from '../../domain/models.js';
 import type { Database } from './client.js';
 import {
-  mapContentEvent,
-  mapLesson,
-  mapLessonItem,
   type ContentEventRow,
   type LessonItemJoinedRow,
   type LessonRow,
+  mapContentEvent,
+  mapLesson,
+  mapLessonItem,
 } from './row-mappers.js';
 
 const ITEM_SELECT = `

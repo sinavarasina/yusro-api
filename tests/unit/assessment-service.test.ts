@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AssessmentService } from '../../src/application/assessment-service.js';
 import type {
+  AssessmentDetail,
+  AssessmentResult,
+  AssessmentSession,
+  ContentEvent,
+  Lesson,
+  LessonItem,
+  ModelVersion,
+} from '../../src/domain/models.js';
+import type {
   AssessmentRepository,
   Clock,
   CompleteAssessmentOutcome,
@@ -12,15 +21,6 @@ import type {
   ModelVersionWrite,
   OpaqueTokenCodec,
 } from '../../src/domain/ports.js';
-import type {
-  AssessmentDetail,
-  AssessmentResult,
-  AssessmentSession,
-  ContentEvent,
-  Lesson,
-  LessonItem,
-  ModelVersion,
-} from '../../src/domain/models.js';
 
 const actor = { userId: 'user-1', email: 'user@example.test', role: 'user' as const };
 const now = new Date('2026-07-23T00:00:00.000Z');

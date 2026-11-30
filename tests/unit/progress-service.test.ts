@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ProgressService } from '../../src/application/progress-service.js';
-import type { Clock, ProgressRepository } from '../../src/domain/ports.js';
 import type { Actor, LessonProgress } from '../../src/domain/models.js';
+import type { Clock, ProgressRepository } from '../../src/domain/ports.js';
 
 const now = new Date('2026-07-22T12:00:00.000Z');
 const actor: Actor = { userId: 'user-1', email: 'user@example.com', role: 'user' };

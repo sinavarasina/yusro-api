@@ -1,14 +1,5 @@
 import { badRequest, conflict, notFound } from '../domain/errors.js';
 import type {
-  AssessmentRepository,
-  Clock,
-  ContentRepository,
-  IdGenerator,
-  ModelVersionPatch,
-  ModelVersionRepository,
-  OpaqueTokenCodec,
-} from '../domain/ports.js';
-import type {
   Actor,
   AssessmentDetail,
   AssessmentHistory,
@@ -17,6 +8,15 @@ import type {
   JsonObject,
   ModelVersion,
 } from '../domain/models.js';
+import type {
+  AssessmentRepository,
+  Clock,
+  ContentRepository,
+  IdGenerator,
+  ModelVersionPatch,
+  ModelVersionRepository,
+  OpaqueTokenCodec,
+} from '../domain/ports.js';
 
 export type LocalNlpMetric = Omit<AssessmentMetric, 'resultId'>;
 
@@ -38,9 +38,8 @@ export class AssessmentService {
   async history(actor: Actor, limit: number): Promise<AssessmentHistory> {
     const items = await this.assessments.listCompletedForUser(actor.userId, limit);
     const scores = items.map((item) => Number(item.overallScore));
-    const averageScore = scores.length === 0
-      ? 0
-      : scores.reduce((total, score) => total + score, 0) / scores.length;
+    const averageScore =
+      scores.length === 0 ? 0 : scores.reduce((total, score) => total + score, 0) / scores.length;
     return {
       overview: {
         attemptCount: items.length,
@@ -124,9 +123,10 @@ export class AssessmentService {
     assertConfidence(input.confidence);
     assertProcessingDuration(input.processingDurationMs);
     assertMetrics(input.metrics, this.options.maxMetrics);
-    const details: JsonObject = input.analysis === null
-      ? input.details
-      : { ...input.details, readingAssessment: input.analysis };
+    const details: JsonObject =
+      input.analysis === null
+        ? input.details
+        : { ...input.details, readingAssessment: input.analysis };
     assertDetailsSize(details, this.options.maxDetailsBytes);
 
     const now = this.clock.now();

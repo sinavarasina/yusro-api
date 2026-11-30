@@ -4,11 +4,11 @@ import { ContentService } from './application/content-service.js';
 import { MaintenanceService } from './application/maintenance-service.js';
 import { ProfileService } from './application/profile-service.js';
 import { ProgressService } from './application/progress-service.js';
-import { SecurityService } from './application/security-service.js';
 import { CryptoIdGenerator, SystemClock } from './application/runtime.js';
+import { SecurityService } from './application/security-service.js';
 import type { AppConfig } from './config/types.js';
-import { PostgresAuthProvider } from './infra/auth/postgres-auth-provider.js';
 import { ScryptPasswordHasher } from './infra/auth/password-hasher.js';
+import { PostgresAuthProvider } from './infra/auth/postgres-auth-provider.js';
 import { TokenService } from './infra/auth/token-service.js';
 import {
   PostgresAssessmentRepository,

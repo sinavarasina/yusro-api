@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ContentService } from '../../src/application/content-service.js';
+import type { Actor, AudioAsset, Lesson, LessonItem } from '../../src/domain/models.js';
 import type {
   AudioAssetRepository,
   Clock,
@@ -12,7 +13,6 @@ import type {
   LessonWrite,
   ObjectStorage,
 } from '../../src/domain/ports.js';
-import type { Actor, AudioAsset, Lesson, LessonItem } from '../../src/domain/models.js';
 
 const now = new Date('2026-07-22T12:00:00.000Z');
 const actor: Actor = { userId: 'admin-1', email: 'admin@example.com', role: 'admin' };
@@ -368,10 +368,10 @@ test('audio ticket validates storage metadata and returns a short-lived signed U
 test('audio ticket reports unavailable when the asset does not exist', async () => {
   const { service } = serviceFactoryWithFakes();
 
-  await assert.rejects(
-    () => service.createAudioDownloadTicket('missing-asset'),
-    { code: 'AUDIO_NOT_AVAILABLE', status: 404 },
-  );
+  await assert.rejects(() => service.createAudioDownloadTicket('missing-asset'), {
+    code: 'AUDIO_NOT_AVAILABLE',
+    status: 404,
+  });
 });
 
 test('audio ticket rejects inconsistent object metadata', async () => {
@@ -379,10 +379,10 @@ test('audio ticket rejects inconsistent object metadata', async () => {
   assets.asset = assetFactory('asset-1');
   storage.metadata = { sizeBytes: 1999, mimeType: 'audio/mpeg', etag: 'etag-1' };
 
-  await assert.rejects(
-    () => service.createAudioDownloadTicket('asset-1'),
-    { code: 'AUDIO_STORAGE_UNAVAILABLE', status: 503 },
-  );
+  await assert.rejects(() => service.createAudioDownloadTicket('asset-1'), {
+    code: 'AUDIO_STORAGE_UNAVAILABLE',
+    status: 503,
+  });
 });
 
 test('removing lesson audio detaches metadata and queues storage cleanup', async () => {

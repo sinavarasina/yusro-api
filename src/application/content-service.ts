@@ -6,6 +6,7 @@ import {
   notFound,
 } from '../domain/errors.js';
 import { requireExerciseCode, requireLessonCode } from '../domain/identifiers.js';
+import type { Actor, Lesson, LessonItem } from '../domain/models.js';
 import type {
   AudioAssetRepository,
   Clock,
@@ -15,11 +16,10 @@ import type {
   LessonItemWrite,
   LessonPatch,
   LessonWrite,
-  ObjectStorage,
   ObjectMetadata,
+  ObjectStorage,
   PresignedDownload,
 } from '../domain/ports.js';
-import type { Actor, Lesson, LessonItem } from '../domain/models.js';
 
 const ALLOWED_AUDIO_TYPES = new Set(['audio/mpeg', 'audio/mp3']);
 
